@@ -1,0 +1,1 @@
+{"name": "World Explorer | مستكشف العالم", "short_name": "World Explorer", "start_url": "./index.html", "display": "standalone", "background_color": "#eef4f8", "theme_color": "#075b79", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
