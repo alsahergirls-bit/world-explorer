@@ -1,2 +1,4 @@
-// Use only the public publishable/anon key. NEVER place a service_role or secret key here.
-window.WORLD_EXPLORER_CONFIG = { supabaseUrl: '', supabasePublishableKey: '' };
+window.WORLD_EXPLORER_CONFIG = {
+  supabaseUrl: 'https://bdziljsugbupvqoeesaa.supabase.co',
+  supabasePublishableKey: 'sb_publishable_BSH5nY0Thn_dYxwe3KpSWw_rsO3YCs9'
+};
