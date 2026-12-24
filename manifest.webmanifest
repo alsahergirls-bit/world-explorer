@@ -1,1 +1,1 @@
-{"name": "World Explorer | مستكشف العالم", "short_name": "World Explorer", "start_url": "./index.html", "display": "standalone", "background_color": "#eef4f8", "theme_color": "#075b79", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
+{"name":"World Explorer | مستكشف العالم","short_name":"World Explorer","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","theme_color":"#087f86","background_color":"#eff5f8","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
