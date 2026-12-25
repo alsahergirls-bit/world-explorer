@@ -61,3 +61,131 @@ document.getElementById('resendConfirmation')
   ?.addEventListener('click', resendConfirmation);
 
 
+// Alam Bisha - Favorites
+
+const favoritesSection = document.createElement('section');
+favoritesSection.className = 'card';
+
+favoritesSection.innerHTML = `
+  <h2>❤️ الأماكن المفضلة</h2>
+  <p class="muted">
+    احفظ الأماكن السياحية واسترجعها من حسابك.
+  </p>
+  <button id="saveFavorite" type="button">
+    ❤️ حفظ الموقع الحالي
+  </button>
+  <button id="loadFavorites" type="button">
+    📋 عرض المفضلة
+  </button>
+  <p id="favoriteStatus" aria-live="polite"></p>
+  <div id="favoritesList"></div>
+`;
+
+document.querySelector('#reviews')
+  ?.closest('.card')
+  ?.before(favoritesSection);
+
+async function saveFavorite() {
+  if (!sb || !currentUser) {
+    $('favoriteStatus').textContent =
+      'سجل الدخول أولاً لحفظ المفضلة';
+    return;
+  }
+
+  if (!selected) {
+    $('favoriteStatus').textContent =
+      'اختر موقعاً على الخريطة أولاً';
+    return;
+  }
+
+  const { error } = await sb.from('favorites').upsert({
+    user_id: currentUser.id,
+    place_key: selected.title,
+    place_name: selected.title,
+    latitude: selected.lat,
+    longitude: selected.lon
+  }, {
+    onConflict: 'user_id,place_key',
+    ignoreDuplicates: true
+  });
+
+  $('favoriteStatus').textContent = error
+    ? 'خطأ: ' + error.message
+    : '✅ تم حفظ المكان في المفضلة';
+
+  if (!error) loadFavorites();
+}
+
+async function loadFavorites() {
+  if (!sb || !currentUser) {
+    $('favoriteStatus').textContent =
+      'سجل الدخول لعرض المفضلة';
+    return;
+  }
+
+  const { data, error } = await sb
+    .from('favorites')
+    .select('id,place_name,latitude,longitude')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    $('favoriteStatus').textContent = error.message;
+    return;
+  }
+
+  const box = $('favoritesList');
+  box.replaceChildren();
+
+  if (!data.length) {
+    box.textContent = 'لا توجد أماكن محفوظة بعد';
+    return;
+  }
+
+  for (const item of data) {
+    const row = document.createElement('div');
+    row.className = 'place';
+
+    const name = document.createElement('strong');
+    name.textContent = item.place_name;
+
+    const open = document.createElement('button');
+    open.textContent = '📍 عرض على الخريطة';
+
+    open.onclick = () => {
+      if (item.latitude == null || item.longitude == null) {
+        $('favoriteStatus').textContent =
+          'إحداثيات هذا المكان غير متوفرة';
+        return;
+      }
+
+      setSelected(
+        item.latitude,
+        item.longitude,
+        item.place_name,
+        14
+      );
+    };
+
+    const remove = document.createElement('button');
+    remove.textContent = '🗑️ حذف';
+
+    remove.onclick = async () => {
+      const { error } = await sb
+        .from('favorites')
+        .delete()
+        .eq('id', item.id);
+
+      if (error) {
+        $('favoriteStatus').textContent = error.message;
+      } else {
+        loadFavorites();
+      }
+    };
+
+    row.append(name, open, remove);
+    box.append(row);
+  }
+}
+
+$('saveFavorite').addEventListener('click', saveFavorite);
+$('loadFavorites').addEventListener('click', loadFavorites);
