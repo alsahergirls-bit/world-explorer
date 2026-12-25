@@ -28,5 +28,36 @@ async function authAction(kind){if(!sb)return;const email=$('email').value.trim(
 function reviewKey(){return selected?.title||cityName()||''}
 async function loadReviews(){if(!sb)return;const box=$('reviews');box.textContent='جارٍ تحميل التجارب...';const {data,error}=await sb.from('reviews').select('id,display_name,rating,body,photo_path,created_at').eq('place_key',reviewKey()).order('created_at',{ascending:false}).limit(30);if(error){box.textContent='تعذر جلب التعليقات: '+error.message;return}box.replaceChildren();for(const row of data||[]){const item=document.createElement('div');item.className='review';const head=document.createElement('strong');head.textContent=row.display_name+' • '+'⭐'.repeat(row.rating);const body=document.createElement('p');body.textContent=row.body;item.append(head,body);if(row.photo_path){const img=document.createElement('img');img.alt='صورة نشرها الزائر';img.loading='lazy';img.src=sb.storage.from('visitor-photos').getPublicUrl(row.photo_path).data.publicUrl;item.append(img)}box.append(item)}if(!data?.length)box.textContent='لا توجد تجارب منشورة لهذه الوجهة بعد.'}
 async function publish(){if(!sb||!currentUser)return;const name=$('displayName').value.trim(),text=$('reviewText').value.trim(),file=$('photo').files[0];if(!name||!text){$('reviewStatus').textContent='أدخل الاسم والتجربة أولاً';return}if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024)){$('reviewStatus').textContent='الصورة يجب أن تكون JPG/PNG/WebP وأقل من 3MB';return}const button=$('publish');button.disabled=true;$('reviewStatus').textContent='جارٍ نشر التجربة...';try{let path=null;if(file){const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;const result=await sb.storage.from('visitor-photos').upload(path,file,{contentType:file.type,upsert:false});if(result.error)throw result.error}const {error}=await sb.from('reviews').insert({user_id:currentUser.id,place_key:reviewKey(),display_name:name,body:text,rating:Number($('rating').value),photo_path:path});if(error)throw error;$('reviewText').value='';$('photo').value='';$('reviewStatus').textContent='✅ تم نشر تجربتك';await loadReviews()}catch(e){$('reviewStatus').textContent='⚠️ '+e.message}finally{button.disabled=false}}
+async function resendConfirmation() {
+  if (!sb) {
+    alert('خدمة تسجيل الدخول غير متاحة');
+    return;
+  }
+
+  const email = $('email').value.trim();
+
+  if (!email || !email.includes('@')) {
+    $('authStatus').textContent = 'أدخل بريداً إلكترونياً صحيحاً';
+    return;
+  }
+
+  const { error } = await sb.auth.resend({
+    type: 'signup',
+    email,
+    options: {
+      emailRedirectTo:
+        'https://alsahergirls-bit.github.io/world-explorer/'
+    }
+  });
+
+  $('authStatus').textContent = error
+    ? 'تعذر إعادة الإرسال: ' + error.message
+    : 'تم طلب إرسال رسالة تأكيد جديدة. افحص بريدك.';
+}
 function init(){if(localStorage.getItem('we-theme')==='dark'){document.body.classList.add('dark');$('theme').textContent='☀️ الوضع الفاتح'}$('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('we-theme',dark?'dark':'light');$('theme').textContent=dark?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'};initializeCountries();initMap();$('country').onchange=updateCities;$('explore').onclick=explore;$('category').onchange=()=>{if(selected)loadPlaces(selected.lat,selected.lon)};$('locate').onclick=()=>{if(selected)setSelected(selected.lat,selected.lon,selected.title,14);else notify('اختر مدينة أولاً')};$('satellite').onclick=()=>changeLayer(satellite);$('osm').onclick=()=>changeLayer(street);$('plan').onclick=plan;$('signup').onclick=()=>authAction('up');$('signin').onclick=()=>authAction('in');$('signout').onclick=()=>authAction('out');$('publish').onclick=publish;setupAuth();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 init();
+
+document.getElementById('resendConfirmation')
+  ?.addEventListener('click', resendConfirmation);
+
+
