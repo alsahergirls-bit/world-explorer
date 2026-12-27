@@ -19,7 +19,8 @@ button{background:var(--brand);border:0;border-radius:9px;color:#fff;padding:11p
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.muted{color:var(--sub);font-size:.9rem}
 .badge{display:inline-block;padding:6px 10px;border-radius:20px;background:var(--soft);margin:4px}
 #map{height:480px;border-radius:14px;z-index:0}.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.place{border:1px solid var(--border);border-radius:12px;padding:13px;margin:8px 0}.notice{padding:12px;border-radius:10px;background:var(--soft)}
+.place{border:1px solid var(--border);border-radius:12px;padding:13px;margin:8px 0}.place.selected{border:3px solid #087f86;background:var(--soft)}
+.notice{padding:12px;border-radius:10px;background:var(--soft)}
 footer{text-align:center;color:var(--sub);padding:24px}header button{background:#ffffff24;border:1px solid #ffffff80}header select{width:auto;background:#fff;color:#193348}
 @media(max-width:600px){#map{height:380px}}
 </style>
@@ -61,7 +62,7 @@ footer{text-align:center;color:var(--sub);padding:24px}header button{background:
 <div><label data-i18n="people">عدد الأشخاص</label><input id="peopleCount" type="number" min="1" max="20" value="2"></div>
 <div><label data-i18n="level">مستوى الرحلة</label><select id="tripLevel"><option value="budget">Budget</option><option value="medium" selected>Medium</option><option value="luxury">Luxury</option></select></div>
 </div><button id="plan" type="button" data-i18n="makePlan">✨ اقترح خطة</button>
-<div id="planOutput" class="notice" style="margin-top:12px"></div></section>
+<div id="planOutput" class="notice" style="margin-top:12px;white-space:pre-line"></div></section>
 <section class="card" id="costBox"></section>
 <section class="card"><h2 data-i18n="account">👤 حساب الزائر</h2>
 <div class="grid">
@@ -90,320 +91,101 @@ footer{text-align:center;color:var(--sub);padding:24px}header button{background:
 var $=function(id){return document.getElementById(id);};
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var UI={
-ar:{dir:'rtl',name:'العربية',language:'🌐 اللغة',subtitle:'خارطة العالم، مدن ومحافظات، فنادق وأسعار، طقس ونصيحة سفر',dark:'🌙 الوضع الليلي',discover:'🧭 اكتشف وجهتك',country:'الدولة - كل دول العالم',city:'المدينة / المحافظة',customCity:'أو اكتب أي مدينة بالعالم',category:'نوع المكان',allPlaces:'جميع الأماكن',tourism:'معالم سياحية',hotelsOpt:'فنادق وإقامة',food:'مطاعم ومقاهي',historic:'مواقع تاريخية',explore:'🔍 استكشف',pin:'📍 إظهار الدبوس',streets:'🗺️ خريطة الشوارع',satellite:'🛰️ القمر الصناعي',terrain:'⛰️ تضاريس',mapTitle:'🗺️ الخريطة التفاعلية',placesTitle:'🏛️ أبرز المناطق والمعالم',planTitle:'🤖 خطة الرحلة وتكلفتها',days:'عدد الأيام',people:'عدد الأشخاص',level:'مستوى الرحلة',makePlan:'✨ اقترح برنامج رحلة',account:'👤 حساب الزائر',email:'البريد الإلكتروني',password:'كلمة المرور',signup:'إنشاء حساب',signin:'تسجيل الدخول',signout:'تسجيل الخروج',resend:'📧 إعادة إرسال التأكيد',reviewsTitle:'⭐ تقييمات الزوار',displayName:'اسم العرض',rating:'التقييم',photo:'صورة',yourReview:'تجربتك',publish:'📷 نشر التجربة',weather:'🌤️ الطقس',hotels:'🏨 أبرز الفنادق',cost:'💰 تكلفة الرحلة',ai:'🤖 مساعد ذكي',show:'📍 اعرض على الخريطة',book:'🔥 السعر الفوري والحجز',night:'/ ليلة',discount:'خصم',available:'متوفر',few:'غرف قليلة',choose:'اختر مدينة ثم اضغط استكشف',loading:'جارٍ التحميل...',loadingCities:'جارٍ تحميل المدن...',noData:'لا توجد نتائج',yes:'✅ أنصح بالسفر الآن',no:'⚠️ أجل السفر'},
-en:{dir:'ltr',name:'English',language:'🌐 Language',subtitle:'World map, cities, hotels, prices, weather',dark:'🌙 Dark mode',discover:'🧭 Discover destination',country:'Country',city:'City / Governorate',customCity:'Or type any city',category:'Place type',allPlaces:'All places',tourism:'Attractions',hotelsOpt:'Hotels',food:'Restaurants',historic:'Historic sites',explore:'🔍 Explore',pin:'📍 Show pin',streets:'🗺️ Streets',satellite:'🛰️ Satellite',terrain:'⛰️ Terrain',mapTitle:'🗺️ Interactive map',placesTitle:'🏛️ Top places',planTitle:'🤖 Trip plan and cost',days:'Days',people:'People',level:'Level',makePlan:'✨ Make plan',account:'👤 Account',email:'Email',password:'Password',signup:'Sign up',signin:'Sign in',signout:'Sign out',resend:'📧 Resend confirmation',reviewsTitle:'⭐ Reviews',displayName:'Display name',rating:'Rating',photo:'Photo',yourReview:'Your review',publish:'📷 Publish',weather:'🌤️ Weather',hotels:'🏨 Top Hotels',cost:'💰 Trip Cost',ai:'🤖 AI Assistant',show:'📍 Show on map',book:'🔥 Live price and Book',night:'/ night',discount:'OFF',available:'Available',few:'Few rooms',choose:'Choose a city then Explore',loading:'Loading...',loadingCities:'Loading cities...',noData:'No results',yes:'✅ Good time to travel',no:'⚠️ Postpone travel'},
-fr:{dir:'ltr',name:'Français',language:'🌐 Langue',subtitle:'Carte du monde, villes, hôtels, météo',dark:'🌙 Mode nuit',discover:'🧭 Découvrir',country:'Pays',city:'Ville',customCity:'Ou tapez une ville',category:'Type',allPlaces:'Tous',tourism:'Attractions',hotelsOpt:'Hôtels',food:'Restaurants',historic:'Historique',explore:'🔍 Explorer',pin:'📍 Afficher',streets:'🗺️ Carte',satellite:'🛰️ Satellite',terrain:'⛰️ Relief',mapTitle:'🗺️ Carte',placesTitle:'🏛️ Lieux',planTitle:'🤖 Plan de voyage',days:'Jours',people:'Personnes',level:'Niveau',makePlan:'✨ Créer un plan',account:'👤 Compte',email:'Email',password:'Mot de passe',signup:'Inscription',signin:'Connexion',signout:'Déconnexion',resend:'📧 Renvoyer',reviewsTitle:'⭐ Avis',displayName:'Nom',rating:'Note',photo:'Photo',yourReview:'Votre avis',publish:'📷 Publier',weather:'🌤️ Météo',hotels:'🏨 Hôtels',cost:'💰 Coût',ai:'🤖 Assistant IA',show:'📍 Voir',book:'🔥 Prix en direct',night:'/ nuit',discount:'remise',available:'Disponible',few:'Peu de chambres',choose:'Choisissez une ville',loading:'Chargement...',loadingCities:'Chargement des villes...',noData:'Aucun résultat',yes:'✅ Bon moment',no:'⚠️ Reportez'},
-es:{dir:'ltr',name:'Español',language:'🌐 Idioma',subtitle:'Mapa mundial, ciudades, hoteles, clima',dark:'🌙 Modo oscuro',discover:'🧭 Descubrir',country:'País',city:'Ciudad',customCity:'O escribe una ciudad',category:'Tipo',allPlaces:'Todos',tourism:'Atracciones',hotelsOpt:'Hoteles',food:'Restaurantes',historic:'Histórico',explore:'🔍 Explorar',pin:'📍 Mostrar',streets:'🗺️ Mapa',satellite:'🛰️ Satélite',terrain:'⛰️ Terreno',mapTitle:'🗺️ Mapa',placesTitle:'🏛️ Lugares',planTitle:'🤖 Plan de viaje',days:'Días',people:'Personas',level:'Nivel',makePlan:'✨ Crear plan',account:'👤 Cuenta',email:'Correo',password:'Contraseña',signup:'Registrarse',signin:'Iniciar sesión',signout:'Cerrar sesión',resend:'📧 Reenviar',reviewsTitle:'⭐ Reseñas',displayName:'Nombre',rating:'Calificación',photo:'Foto',yourReview:'Tu reseña',publish:'📷 Publicar',weather:'🌤️ Clima',hotels:'🏨 Hoteles',cost:'💰 Costo',ai:'🤖 Asistente IA',show:'📍 Ver',book:'🔥 Precio en vivo',night:'/ noche',discount:'descuento',available:'Disponible',few:'Pocas habitaciones',choose:'Elige una ciudad',loading:'Cargando...',loadingCities:'Cargando ciudades...',noData:'Sin resultados',yes:'✅ Buen momento',no:'⚠️ Pospone'},
-tr:{dir:'ltr',name:'Türkçe',language:'🌐 Dil',subtitle:'Dünya haritası, şehirler, oteller',dark:'🌙 Karanlık mod',discover:'🧭 Keşfet',country:'Ülke',city:'Şehir',customCity:'Veya şehir yaz',category:'Tür',allPlaces:'Tümü',tourism:'Turistik',hotelsOpt:'Oteller',food:'Restoranlar',historic:'Tarihi',explore:'🔍 Keşfet',pin:'📍 Göster',streets:'🗺️ Harita',satellite:'🛰️ Uydu',terrain:'⛰️ Arazi',mapTitle:'🗺️ Harita',placesTitle:'🏛️ Yerler',planTitle:'🤖 Seyahat planı',days:'Gün',people:'Kişi',level:'Seviye',makePlan:'✨ Plan oluştur',account:'👤 Hesap',email:'E-posta',password:'Şifre',signup:'Kayıt ol',signin:'Giriş yap',signout:'Çıkış yap',resend:'📧 Tekrar gönder',reviewsTitle:'⭐ Yorumlar',displayName:'İsim',rating:'Puan',photo:'Fotoğraf',yourReview:'Yorumun',publish:'📷 Yayınla',weather:'🌤️ Hava',hotels:'🏨 Oteller',cost:'💰 Maliyet',ai:'🤖 AI Asistan',show:'📍 Göster',book:'🔥 Canlı fiyat',night:'/ gece',discount:'indirim',available:'Müsait',few:'Az oda',choose:'Şehir seçin',loading:'Yükleniyor...',loadingCities:'Şehirler yükleniyor...',noData:'Sonuç yok',yes:'✅ Uygun',no:'⚠️ Ertele'},
-de:{dir:'ltr',name:'Deutsch',language:'🌐 Sprache',subtitle:'Weltkarte, Städte, Hotels, Wetter',dark:'🌙 Dunkelmodus',discover:'🧭 Entdecken',country:'Land',city:'Stadt',customCity:'Oder Stadt eingeben',category:'Typ',allPlaces:'Alle',tourism:'Sehenswürdigkeiten',hotelsOpt:'Hotels',food:'Restaurants',historic:'Historisch',explore:'🔍 Erkunden',pin:'📍 Zeigen',streets:'🗺️ Karte',satellite:'🛰️ Satellit',terrain:'⛰️ Gelände',mapTitle:'🗺️ Karte',placesTitle:'🏛️ Orte',planTitle:'🤖 Reiseplan',days:'Tage',people:'Personen',level:'Niveau',makePlan:'✨ Plan erstellen',account:'👤 Konto',email:'E-Mail',password:'Passwort',signup:'Registrieren',signin:'Anmelden',signout:'Abmelden',resend:'📧 Erneut senden',reviewsTitle:'⭐ Bewertungen',displayName:'Name',rating:'Bewertung',photo:'Foto',yourReview:'Bewertung',publish:'📷 Veröffentlichen',weather:'🌤️ Wetter',hotels:'🏨 Hotels',cost:'💰 Kosten',ai:'🤖 KI-Assistent',show:'📍 Zeigen',book:'🔥 Live-Preis',night:'/ Nacht',discount:'Rabatt',available:'Verfügbar',few:'Wenige Zimmer',choose:'Stadt wählen',loading:'Laden...',loadingCities:'Städte laden...',noData:'Keine Ergebnisse',yes:'✅ Gute Zeit',no:'⚠️ Verschieben'},
-ru:{dir:'ltr',name:'Русский',language:'🌐 Язык',subtitle:'Карта мира, города, отели, погода',dark:'🌙 Тёмный режим',discover:'🧭 Открыть',country:'Страна',city:'Город',customCity:'Или введите город',category:'Тип',allPlaces:'Все',tourism:'Достопримечательности',hotelsOpt:'Отели',food:'Рестораны',historic:'Исторические',explore:'🔍 Исследовать',pin:'📍 Показать',streets:'🗺️ Карта',satellite:'🛰️ Спутник',terrain:'⛰️ Рельеф',mapTitle:'🗺️ Карта',placesTitle:'🏛️ Места',planTitle:'🤖 План поездки',days:'Дни',people:'Люди',level:'Уровень',makePlan:'✨ Создать план',account:'👤 Аккаунт',email:'Email',password:'Пароль',signup:'Регистрация',signin:'Войти',signout:'Выйти',resend:'📧 Отправить снова',reviewsTitle:'⭐ Отзывы',displayName:'Имя',rating:'Рейтинг',photo:'Фото',yourReview:'Отзыв',publish:'📷 Опубликовать',weather:'🌤️ Погода',hotels:'🏨 Отели',cost:'💰 Стоимость',ai:'🤖 ИИ помощник',show:'📍 Показать',book:'🔥 Цена',night:'/ ночь',discount:'скидка',available:'Доступно',few:'Мало номеров',choose:'Выберите город',loading:'Загрузка...',loadingCities:'Загрузка городов...',noData:'Нет результатов',yes:'✅ Хорошее время',no:'⚠️ Отложите'},
-zh:{dir:'ltr',name:'中文',language:'🌐 语言',subtitle:'世界地图、城市、酒店、天气',dark:'🌙 深色模式',discover:'🧭 探索',country:'国家',city:'城市',customCity:'或输入城市',category:'类型',allPlaces:'所有',tourism:'景点',hotelsOpt:'酒店',food:'餐厅',historic:'历史',explore:'🔍 探索',pin:'📍 显示',streets:'🗺️ 地图',satellite:'🛰️ 卫星',terrain:'⛰️ 地形',mapTitle:'🗺️ 地图',placesTitle:'🏛️ 地点',planTitle:'🤖 旅行计划',days:'天数',people:'人数',level:'级别',makePlan:'✨ 制定计划',account:'👤 账户',email:'邮箱',password:'密码',signup:'注册',signin:'登录',signout:'退出',resend:'📧 重新发送',reviewsTitle:'⭐ 评论',displayName:'名称',rating:'评分',photo:'照片',yourReview:'评论',publish:'📷 发布',weather:'🌤️ 天气',hotels:'🏨 酒店',cost:'💰 费用',ai:'🤖 AI助手',show:'📍 显示',book:'🔥 实时价格',night:'/ 晚',discount:'折扣',available:'有空房',few:'房间少',choose:'选择城市',loading:'加载中...',loadingCities:'加载城市中...',noData:'暂无结果',yes:'✅ 适合旅行',no:'⚠️ 推迟'}
+ar:{dir:'rtl',name:'العربية',language:'🌐 اللغة',subtitle:'خارطة العالم، مدن ومحافظات، فنادق وأسعار، طقس ونصيحة سفر',dark:'🌙 الوضع الليلي',discover:'🧭 اكتشف وجهتك',country:'الدولة - كل دول العالم',city:'المدينة / المحافظة',customCity:'أو اكتب أي مدينة بالعالم',category:'نوع المكان',allPlaces:'جميع الأماكن',tourism:'معالم سياحية',hotelsOpt:'فنادق وإقامة',food:'مطاعم ومقاهي',historic:'مواقع تاريخية',explore:'🔍 استكشف',pin:'📍 إظهار الدبوس',streets:'🗺️ خريطة الشوارع',satellite:'🛰️ القمر الصناعي',terrain:'⛰️ تضاريس',mapTitle:'🗺️ الخريطة التفاعلية',placesTitle:'🏛️ أبرز المناطق والمعالم',planTitle:'🤖 خطة الرحلة وتكلفتها',days:'عدد الأيام',people:'عدد الأشخاص',level:'مستوى الرحلة',makePlan:'✨ اقترح برنامج رحلة',account:'👤 حساب الزائر',email:'البريد الإلكتروني',password:'كلمة المرور',signup:'إنشاء حساب',signin:'تسجيل الدخول',signout:'تسجيل الخروج',resend:'📧 إعادة إرسال التأكيد',reviewsTitle:'⭐ تقييمات الزوار',displayName:'اسم العرض',rating:'التقييم',photo:'صورة',yourReview:'تجربتك',publish:'📷 نشر التجربة',weather:'🌤️ الطقس',hotels:'🏨 أبرز الفنادق',cost:'💰 تكلفة الرحلة',ai:'🤖 مساعد ذكي',show:'📍 اختر هذا المكان',book:'🔥 السعر الفوري والحجز',night:'/ ليلة',discount:'خصم',available:'متوفر',few:'غرف قليلة',choose:'اختر مدينة ثم اضغط استكشف',loading:'جارٍ التحميل...',loadingCities:'جارٍ تحميل المدن...',noData:'لا توجد نتائج',yes:'✅ أنصح بالسفر الآن',no:'⚠️ أجل السفر',selectedPlace:'المكان المختار',transport:'نقل للمكان',total:'المجموع'},
+en:{dir:'ltr',name:'English',language:'🌐 Language',subtitle:'World map, cities, hotels, prices, weather',dark:'🌙 Dark mode',discover:'🧭 Discover destination',country:'Country',city:'City / Governorate',customCity:'Or type any city',category:'Place type',allPlaces:'All places',tourism:'Attractions',hotelsOpt:'Hotels',food:'Restaurants',historic:'Historic sites',explore:'🔍 Explore',pin:'📍 Show pin',streets:'🗺️ Streets',satellite:'🛰️ Satellite',terrain:'⛰️ Terrain',mapTitle:'🗺️ Interactive map',placesTitle:'🏛️ Top places',planTitle:'🤖 Trip plan and cost',days:'Days',people:'People',level:'Level',makePlan:'✨ Make plan',account:'👤 Account',email:'Email',password:'Password',signup:'Sign up',signin:'Sign in',signout:'Sign out',resend:'📧 Resend confirmation',reviewsTitle:'⭐ Reviews',displayName:'Display name',rating:'Rating',photo:'Photo',yourReview:'Your review',publish:'📷 Publish',weather:'🌤️ Weather',hotels:'🏨 Top Hotels',cost:'💰 Trip Cost',ai:'🤖 AI Assistant',show:'📍 Choose this place',book:'🔥 Live price and Book',night:'/ night',discount:'OFF',available:'Available',few:'Few rooms',choose:'Choose a city then Explore',loading:'Loading...',loadingCities:'Loading cities...',noData:'No results',yes:'✅ Good time to travel',no:'⚠️ Postpone travel',selectedPlace:'Selected place',transport:'Transport to place',total:'Total'},
+fr:{dir:'ltr',name:'Français',language:'🌐 Langue',subtitle:'Carte du monde, villes, hôtels, météo',dark:'🌙 Mode nuit',discover:'🧭 Découvrir',country:'Pays',city:'Ville',customCity:'Ou tapez une ville',category:'Type',allPlaces:'Tous',tourism:'Attractions',hotelsOpt:'Hôtels',food:'Restaurants',historic:'Historique',explore:'🔍 Explorer',pin:'📍 Afficher',streets:'🗺️ Carte',satellite:'🛰️ Satellite',terrain:'⛰️ Relief',mapTitle:'🗺️ Carte',placesTitle:'🏛️ Lieux',planTitle:'🤖 Plan de voyage',days:'Jours',people:'Personnes',level:'Niveau',makePlan:'✨ Créer un plan',account:'👤 Compte',email:'Email',password:'Mot de passe',signup:'Inscription',signin:'Connexion',signout:'Déconnexion',resend:'📧 Renvoyer',reviewsTitle:'⭐ Avis',displayName:'Nom',rating:'Note',photo:'Photo',yourReview:'Votre avis',publish:'📷 Publier',weather:'🌤️ Météo',hotels:'🏨 Hôtels',cost:'💰 Coût',ai:'🤖 Assistant IA',show:'📍 Choisir',book:'🔥 Prix en direct',night:'/ nuit',discount:'remise',available:'Disponible',few:'Peu de chambres',choose:'Choisissez une ville',loading:'Chargement...',loadingCities:'Chargement des villes...',noData:'Aucun résultat',yes:'✅ Bon moment',no:'⚠️ Reportez',selectedPlace:'Lieu choisi',transport:'Transport',total:'Total'},
+es:{dir:'ltr',name:'Español',language:'🌐 Idioma',subtitle:'Mapa mundial, ciudades, hoteles, clima',dark:'🌙 Modo oscuro',discover:'🧭 Descubrir',country:'País',city:'Ciudad',customCity:'O escribe una ciudad',category:'Tipo',allPlaces:'Todos',tourism:'Atracciones',hotelsOpt:'Hoteles',food:'Restaurantes',historic:'Histórico',explore:'🔍 Explorar',pin:'📍 Mostrar',streets:'🗺️ Mapa',satellite:'🛰️ Satélite',terrain:'⛰️ Terreno',mapTitle:'🗺️ Mapa',placesTitle:'🏛️ Lugares',planTitle:'🤖 Plan de viaje',days:'Días',people:'Personas',level:'Nivel',makePlan:'✨ Crear plan',account:'👤 Cuenta',email:'Correo',password:'Contraseña',signup:'Registrarse',signin:'Iniciar sesión',signout:'Cerrar sesión',resend:'📧 Reenviar',reviewsTitle:'⭐ Reseñas',displayName:'Nombre',rating:'Calificación',photo:'Foto',yourReview:'Tu reseña',publish:'📷 Publicar',weather:'🌤️ Clima',hotels:'🏨 Hoteles',cost:'💰 Costo',ai:'🤖 Asistente IA',show:'📍 Elegir',book:'🔥 Precio en vivo',night:'/ noche',discount:'descuento',available:'Disponible',few:'Pocas habitaciones',choose:'Elige una ciudad',loading:'Cargando...',loadingCities:'Cargando ciudades...',noData:'Sin resultados',yes:'✅ Buen momento',no:'⚠️ Pospone',selectedPlace:'Lugar elegido',transport:'Transporte',total:'Total'},
+tr:{dir:'ltr',name:'Türkçe',language:'🌐 Dil',subtitle:'Dünya haritası, şehirler, oteller',dark:'🌙 Karanlık mod',discover:'🧭 Keşfet',country:'Ülke',city:'Şehir',customCity:'Veya şehir yaz',category:'Tür',allPlaces:'Tümü',tourism:'Turistik',hotelsOpt:'Oteller',food:'Restoranlar',historic:'Tarihi',explore:'🔍 Keşfet',pin:'📍 Göster',streets:'🗺️ Harita',satellite:'🛰️ Uydu',terrain:'⛰️ Arazi',mapTitle:'🗺️ Harita',placesTitle:'🏛️ Yerler',planTitle:'🤖 Seyahat planı',days:'Gün',people:'Kişi',level:'Seviye',makePlan:'✨ Plan oluştur',account:'👤 Hesap',email:'E-posta',password:'Şifre',signup:'Kayıt ol',signin:'Giriş yap',signout:'Çıkış yap',resend:'📧 Tekrar gönder',reviewsTitle:'⭐ Yorumlar',displayName:'İsim',rating:'Puan',photo:'Fotoğraf',yourReview:'Yorumun',publish:'📷 Yayınla',weather:'🌤️ Hava',hotels:'🏨 Oteller',cost:'💰 Maliyet',ai:'🤖 AI Asistan',show:'📍 Seç',book:'🔥 Canlı fiyat',night:'/ gece',discount:'indirim',available:'Müsait',few:'Az oda',choose:'Şehir seçin',loading:'Yükleniyor...',loadingCities:'Şehirler yükleniyor...',noData:'Sonuç yok',yes:'✅ Uygun',no:'⚠️ Ertele',selectedPlace:'Seçilen yer',transport:'Ulaşım',total:'Toplam'},
+de:{dir:'ltr',name:'Deutsch',language:'🌐 Sprache',subtitle:'Weltkarte, Städte, Hotels, Wetter',dark:'🌙 Dunkelmodus',discover:'🧭 Entdecken',country:'Land',city:'Stadt',customCity:'Oder Stadt eingeben',category:'Typ',allPlaces:'Alle',tourism:'Sehenswürdigkeiten',hotelsOpt:'Hotels',food:'Restaurants',historic:'Historisch',explore:'🔍 Erkunden',pin:'📍 Zeigen',streets:'🗺️ Karte',satellite:'🛰️ Satellit',terrain:'⛰️ Gelände',mapTitle:'🗺️ Karte',placesTitle:'🏛️ Orte',planTitle:'🤖 Reiseplan',days:'Tage',people:'Personen',level:'Niveau',makePlan:'✨ Plan erstellen',account:'👤 Konto',email:'E-Mail',password:'Passwort',signup:'Registrieren',signin:'Anmelden',signout:'Abmelden',resend:'📧 Erneut senden',reviewsTitle:'⭐ Bewertungen',displayName:'Name',rating:'Bewertung',photo:'Foto',yourReview:'Bewertung',publish:'📷 Veröffentlichen',weather:'🌤️ Wetter',hotels:'🏨 Hotels',cost:'💰 Kosten',ai:'🤖 KI-Assistent',show:'📍 Wählen',book:'🔥 Live-Preis',night:'/ Nacht',discount:'Rabatt',available:'Verfügbar',few:'Wenige Zimmer',choose:'Stadt wählen',loading:'Laden...',loadingCities:'Städte laden...',noData:'Keine Ergebnisse',yes:'✅ Gute Zeit',no:'⚠️ Verschieben',selectedPlace:'Gewählter Ort',transport:'Transport',total:'Gesamt'},
+ru:{dir:'ltr',name:'Русский',language:'🌐 Язык',subtitle:'Карта мира, города, отели, погода',dark:'🌙 Тёмный режим',discover:'🧭 Открыть',country:'Страна',city:'Город',customCity:'Или введите город',category:'Тип',allPlaces:'Все',tourism:'Достопримечательности',hotelsOpt:'Отели',food:'Рестораны',historic:'Исторические',explore:'🔍 Исследовать',pin:'📍 Показать',streets:'🗺️ Карта',satellite:'🛰️ Спутник',terrain:'⛰️ Рельеф',mapTitle:'🗺️ Карта',placesTitle:'🏛️ Места',planTitle:'🤖 План поездки',days:'Дни',people:'Люди',level:'Уровень',makePlan:'✨ Создать план',account:'👤 Аккаунт',email:'Email',password:'Пароль',signup:'Регистрация',signin:'Войти',signout:'Выйти',resend:'📧 Отправить снова',reviewsTitle:'⭐ Отзывы',displayName:'Имя',rating:'Рейтинг',photo:'Фото',yourReview:'Отзыв',publish:'📷 Опубликовать',weather:'🌤️ Погода',hotels:'🏨 Отели',cost:'💰 Стоимость',ai:'🤖 ИИ помощник',show:'📍 Выбрать',book:'🔥 Цена',night:'/ ночь',discount:'скидка',available:'Доступно',few:'Мало номеров',choose:'Выберите город',loading:'Загрузка...',loadingCities:'Загрузка городов...',noData:'Нет результатов',yes:'✅ Хорошее время',no:'⚠️ Отложите',selectedPlace:'Выбранное место',transport:'Транспорт',total:'Итого'},
+zh:{dir:'ltr',name:'中文',language:'🌐 语言',subtitle:'世界地图、城市、酒店、天气',dark:'🌙 深色模式',discover:'🧭 探索',country:'国家',city:'城市',customCity:'或输入城市',category:'类型',allPlaces:'所有',tourism:'景点',hotelsOpt:'酒店',food:'餐厅',historic:'历史',explore:'🔍 探索',pin:'📍 显示',streets:'🗺️ 地图',satellite:'🛰️ 卫星',terrain:'⛰️ 地形',mapTitle:'🗺️ 地图',placesTitle:'🏛️ 地点',planTitle:'🤖 旅行计划',days:'天数',people:'人数',level:'级别',makePlan:'✨ 制定计划',account:'👤 账户',email:'邮箱',password:'密码',signup:'注册',signin:'登录',signout:'退出',resend:'📧 重新发送',reviewsTitle:'⭐ 评论',displayName:'名称',rating:'评分',photo:'照片',yourReview:'评论',publish:'📷 发布',weather:'🌤️ 天气',hotels:'🏨 酒店',cost:'💰 费用',ai:'🤖 AI助手',show:'📍 选择',book:'🔥 实时价格',night:'/ 晚',discount:'折扣',available:'有空房',few:'房间少',choose:'选择城市',loading:'加载中...',loadingCities:'加载城市中...',noData:'暂无结果',yes:'✅ 适合旅行',no:'⚠️ 推迟',selectedPlace:'已选地点',transport:'交通',total:'总计'}
 };
 var currentLang=localStorage.getItem('siteLanguage')||'ar';
 if(!UI[currentLang])currentLang='ar';
 function t(k){return UI[currentLang][k]||UI.ar[k]||k;}
-function applyTranslations(){
-  document.documentElement.lang=currentLang;
-  document.documentElement.dir=UI[currentLang].dir;
-  document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});
-}
+function applyTranslations(){document.documentElement.lang=currentLang;document.documentElement.dir=UI[currentLang].dir;document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});}
 var ALL="AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(' ');
-var seed={
-IQ:['بغداد','البصرة','الموصل','أربيل','النجف','كربلاء','السليمانية','دهوك','كركوك','الأنبار','بابل','ذي قار','ميسان','واسط','صلاح الدين','ديالى','المثنى','القادسية','الحلة','الناصرية','العمارة','الكوت','الرمادي','الفلوجة','سامراء','تكريت','بعقوبة','الديوانية','السماوة','زاخو','حلبجة'],
-SA:['الرياض','جدة','مكة المكرمة','المدينة المنورة','الدمام','الخبر','أبها','تبوك','الطائف','بريدة','حائل','جازان','نجران','الأحساء','الجبيل','ينبع'],
-AE:['دبي','أبوظبي','الشارقة','العين','عجمان','رأس الخيمة','الفجيرة','أم القيوين'],
-EG:['القاهرة','الإسكندرية','الجيزة','الأقصر','أسوان','شرم الشيخ','الغردقة','بورسعيد','السويس','المنصورة','طنطا','أسيوط','الإسماعيلية'],
-JO:['عمّان','إربد','الزرقاء','العقبة','السلط','مادبا','الكرك','معان'],
-LB:['بيروت','طرابلس','صيدا','صور','زحلة','بعلبك','جبيل'],
-SY:['دمشق','حلب','حمص','اللاذقية','حماة','طرطوس','درعا','دير الزور','الرقة','الحسكة','إدلب'],
-KW:['مدينة الكويت','الأحمدي','حولي','الفروانية','الجهراء','مبارك الكبير'],
-QA:['الدوحة','الريان','الوكرة','الخور','أم صلال'],
-OM:['مسقط','صلالة','صحار','نزوى','صور','عبري'],
-BH:['المنامة','المحرق','الرفاع','مدينة عيسى'],
-YE:['صنعاء','عدن','تعز','الحديدة','المكلا','إب','ذمار'],
-PS:['القدس','غزة','رام الله','نابلس','الخليل','بيت لحم','أريحا','جنين','طولكرم'],
-LY:['طرابلس','بنغازي','مصراتة','الزاوية','سبها','طبرق'],
-TN:['تونس','صفاقس','سوسة','القيروان','بنزرت','قابس'],
-DZ:['الجزائر','وهران','قسنطينة','عنابة','البليدة','تلمسان','سطيف'],
-MA:['الرباط','الدار البيضاء','مراكش','فاس','طنجة','أكادير','مكناس','وجدة'],
-SD:['الخرطوم','أم درمان','بورتسودان','ود مدني','الأبيض'],
-TR:['إسطنبول','أنقرة','إزمير','أنطاليا','بورصة','طرابزون','قونية','غازي عنتاب'],
-IR:['طهران','مشهد','أصفهان','شيراز','تبريز','قم','الأهواز','كرمانشاه'],
-FR:['باريس','مرسيليا','ليون','نيس','تولوز','بوردو','ليل','نانت','ستراسبورغ'],
-GB:['لندن','مانشستر','برمنغهام','ليفربول','غلاسكو','إدنبرة','ليدز','بريستول'],
-DE:['برلين','ميونخ','هامبورغ','كولونيا','فرانكفورت','شتوتغارت','دوسلدورف','لايبزيغ'],
-ES:['مدريد','برشلونة','فالنسيا','إشبيلية','مالقة','غرناطة','قرطبة','بلباو'],
-IT:['روما','ميلانو','نابولي','تورينو','فلورنسا','البندقية','بولونيا','جنوة'],
-US:['نيويورك','لوس أنجلوس','شيكاغو','هيوستن','واشنطن','ميامي','لاس فيغاس','سان فرانسيسكو','بوسطن','سياتل','أورلاندو'],
-CA:['تورونتو','فانكوفر','مونتريال','أوتاوا','كالغاري','إدمونتون'],
-JP:['طوكيو','أوساكا','كيوتو','ناغويا','سابورو','فوكوكا','يوكوهاما'],
-CN:['بكين','شنغهاي','غوانزو','شنتشن','تشينغدو','هانغتشو','شيان'],
-KR:['سيول','بوسان','إنتشون','دايغو','جيجو'],
-IN:['نيودلهي','مومباي','بنغالور','تشيناي','حيدر آباد','كولكاتا','أحمد آباد','جايبور'],
-PK:['إسلام آباد','كراتشي','لاهور','فيصل آباد','روالبندي','بيشاور'],
-RU:['موسكو','سانت بطرسبرغ','قازان','نوفوسيبيرسك','يكاترينبورغ','سوتشي'],
-AU:['سيدني','ملبورن','بريزبن','بيرث','أديلايد','كانبرا'],
-BR:['ساو باولو','ريو دي جانيرو','برازيليا','سلفادور','فورتاليزا'],
-MX:['مكسيكو سيتي','غوادالاخارا','مونتيري','كانكون'],
-CH:['زيورخ','جنيف','برن','بازل','لوزان'],
-NL:['أمستردام','روتردام','لاهاي','أوترخت','آيندهوفن'],
-BE:['بروكسل','أنتويرب','غنت','بروج'],
-AT:['فيينا','سالزبورغ','إنسبروك','غراتس'],
-GR:['أثينا','سالونيك','كريت','رودس','سانتوريني'],
-PT:['لشبونة','بورتو','فارو','كويمبرا'],
-SE:['ستوكهولم','غوتنبرغ','مالمو'],
-NO:['أوسلو','برغن','تروندهايم'],
-DK:['كوبنهاغن','آرهوس','أودنسه'],
-FI:['هلسنكي','تامبيري','توركو'],
-PL:['وارسو','كراكوف','غدانسك','فروتسواف'],
-CZ:['براغ','برنو','أوسترافا'],
-HU:['بودابست','ديبرتسن','سيغد'],
-RO:['بوخارست','كلوج','تيميشوارا'],
-UA:['كييف','لفيف','أوديسا','خاركيف'],
-ID:['جاكرتا','بالي','سورابايا','باندونغ'],
-MY:['كوالالمبور','بينانغ','جوهور بهرو','ملقا'],
-TH:['بانكوك','تشيانغ ماي','بوكيت','باتايا'],
-SG:['سنغافورة'],
-VN:['هانوي','هو تشي منه','دا نانغ'],
-PH:['مانيلا','سيبو','دافاو'],
-ZA:['كيب تاون','جوهانسبرغ','ديربان','بريتوريا'],
-NG:['لاغوس','أبوجا','كانو'],
-KE:['نيروبي','مومباسا','كيسومو'],
-ET:['أديس أبابا','غوندار','مكلي'],
-AR:['بوينس آيرس','قرطبة','روزاريو','مندوزا'],
-CL:['سانتياغو','فالبارايسو','كونثبثيون'],
-CO:['بوغوتا','ميديلين','قرطاجنة','كالي'],
-PE:['ليما','كوسكو','أريكيبا'],
-NZ:['أوكلاند','ويلينغتون','كرايستشيرش'],
-AZ:['باكو','كنجة','سومغايت'],
-GE:['تبليسي','باتومي','كوتايسي'],
-AM:['يريفان','غيومري','فانادزور'],
-KZ:['أستانا','ألماتي','شيمكنت'],
-UZ:['طشقند','سمرقند','بخارى','خيوة']
-};
-var selected=null,map=null,marker=null,nearby=[],hotels=[],sb=null,currentUser=null,layers={},activeLayer=null,layerControl=null;
+var seed={IQ:['بغداد','البصرة','الموصل','أربيل','النجف','كربلاء','السليمانية','دهوك','كركوك','الأنبار','بابل','ذي قار','ميسان','واسط','صلاح الدين','ديالى','المثنى','القادسية','الحلة','الناصرية','العمارة','الكوت','الرمادي','الفلوجة','سامراء','تكريت','بعقوبة','الديوانية','السماوة','زاخو','حلبجة'],SA:['الرياض','جدة','مكة المكرمة','المدينة المنورة','الدمام','الخبر','أبها','تبوك','الطائف','بريدة','حائل','جازان','نجران','الأحساء','الجبيل','ينبع'],AE:['دبي','أبوظبي','الشارقة','العين','عجمان','رأس الخيمة','الفجيرة','أم القيوين'],EG:['القاهرة','الإسكندرية','الجيزة','الأقصر','أسوان','شرم الشيخ','الغردقة','بورسعيد','السويس','المنصورة','طنطا','أسيوط','الإسماعيلية'],JO:['عمّان','إربد','الزرقاء','العقبة','السلط','مادبا','الكرك','معان'],LB:['بيروت','طرابلس','صيدا','صور','زحلة','بعلبك','جبيل'],SY:['دمشق','حلب','حمص','اللاذقية','حماة','طرطوس','درعا','دير الزور','الرقة','الحسكة','إدلب'],KW:['مدينة الكويت','الأحمدي','حولي','الفروانية','الجهراء','مبارك الكبير'],QA:['الدوحة','الريان','الوكرة','الخور','أم صلال'],OM:['مسقط','صلالة','صحار','نزوى','صور','عبري'],BH:['المنامة','المحرق','الرفاع','مدينة عيسى'],YE:['صنعاء','عدن','تعز','الحديدة','المكلا','إب','ذمار'],PS:['القدس','غزة','رام الله','نابلس','الخليل','بيت لحم','أريحا','جنين','طولكرم'],LY:['طرابلس','بنغازي','مصراتة','الزاوية','سبها','طبرق'],TN:['تونس','صفاقس','سوسة','القيروان','بنزرت','قابس'],DZ:['الجزائر','وهران','قسنطينة','عنابة','البليدة','تلمسان','سطيف'],MA:['الرباط','الدار البيضاء','مراكش','فاس','طنجة','أكادير','مكناس','وجدة'],SD:['الخرطوم','أم درمان','بورتسودان','ود مدني','الأبيض'],TR:['إسطنبول','أنقرة','إزمير','أنطاليا','بورصة','طرابزون','قونية','غازي عنتاب'],IR:['طهران','مشهد','أصفهان','شيراز','تبريز','قم','الأهواز','كرمانشاه'],FR:['باريس','مرسيليا','ليون','نيس','تولوز','بوردو','ليل','نانت','ستراسبورغ'],GB:['لندن','مانشستر','برمنغهام','ليفربول','غلاسكو','إدنبرة','ليدز','بريستول'],DE:['برلين','ميونخ','هامبورغ','كولونيا','فرانكفورت','شتوتغارت','دوسلدورف','لايبزيغ'],ES:['مدريد','برشلونة','فالنسيا','إشبيلية','مالقة','غرناطة','قرطبة','بلباو'],IT:['روما','ميلانو','نابولي','تورينو','فلورنسا','البندقية','بولونيا','جنوة'],US:['نيويورك','لوس أنجلوس','شيكاغو','هيوستن','واشنطن','ميامي','لاس فيغاس','سان فرانسيسكو','بوسطن','سياتل','أورلاندو'],CA:['تورونتو','فانكوفر','مونتريال','أوتاوا','كالغاري','إدمونتون'],JP:['طوكيو','أوساكا','كيوتو','ناغويا','سابورو','فوكوكا','يوكوهاما'],CN:['بكين','شنغهاي','غوانزو','شنتشن','تشينغدو','هانغتشو','شيان'],KR:['سيول','بوسان','إنتشون','دايغو','جيجو'],IN:['نيودلهي','مومباي','بنغالور','تشيناي','حيدر آباد','كولكاتا','أحمد آباد','جايبور'],PK:['إسلام آباد','كراتشي','لاهور','فيصل آباد','روالبندي','بيشاور'],RU:['موسكو','سانت بطرسبرغ','قازان','نوفوسيبيرسك','يكاترينبورغ','سوتشي'],AU:['سيدني','ملبورن','بريزبن','بيرث','أديلايد','كانبرا'],BR:['ساو باولو','ريو دي جانيرو','برازيليا','سلفادور','فورتاليزا'],MX:['مكسيكو سيتي','غوادالاخارا','مونتيري','كانكون'],CH:['زيورخ','جنيف','برن','بازل','لوزان'],NL:['أمستردام','روتردام','لاهاي','أوترخت','آيندهوفن'],BE:['بروكسل','أنتويرب','غنت','بروج'],AT:['فيينا','سالزبورغ','إنسبروك','غراتس'],GR:['أثينا','سالونيك','كريت','رودس','سانتوريني'],PT:['لشبونة','بورتو','فارو','كويمبرا'],SE:['ستوكهولم','غوتنبرغ','مالمو'],NO:['أوسلو','برغن','تروندهايم'],DK:['كوبنهاغن','آرهوس','أودنسه'],FI:['هلسنكي','تامبيري','توركو'],PL:['وارسو','كراكوف','غدانسك','فروتسواف'],CZ:['براغ','برنو','أوسترافا'],HU:['بودابست','ديبرتسن','سيغد'],RO:['بوخارست','كلوج','تيميشوارا'],UA:['كييف','لفيف','أوديسا','خاركيف'],ID:['جاكرتا','بالي','سورابايا','باندونغ'],MY:['كوالالمبور','بينانغ','جوهور بهرو','ملقا'],TH:['بانكوك','تشيانغ ماي','بوكيت','باتايا'],SG:['سنغافورة'],VN:['هانوي','هو تشي منه','دا نانغ'],PH:['مانيلا','سيبو','دافاو'],ZA:['كيب تاون','جوهانسبرغ','ديربان','بريتوريا'],NG:['لاغوس','أبوجا','كانو'],KE:['نيروبي','مومباسا','كيسومو'],ET:['أديس أبابا','غوندار','مكلي'],AR:['بوينس آيرس','قرطبة','روزاريو','مندوزا'],CL:['سانتياغو','فالبارايسو','كونثبثيون'],CO:['بوغوتا','ميديلين','قرطاجنة','كالي'],PE:['ليما','كوسكو','أريكيبا'],NZ:['أوكلاند','ويلينغتون','كرايستشيرش'],AZ:['باكو','كنجة','سومغايت'],GE:['تبليسي','باتومي','كوتايسي'],AM:['يريفان','غيومري','فانادزور'],KZ:['أستانا','ألماتي','شيمكنت'],UZ:['طشقند','سمرقند','بخارى','خيوة']};
+var selected=null,cityCenter=null,selectedPlace=null,map=null,marker=null,nearby=[],hotels=[],sb=null,currentUser=null,layers={},activeLayer=null,layerControl=null;
 function names(lang){try{return new Intl.DisplayNames([lang],{type:'region'});}catch(e){return new Intl.DisplayNames(['en'],{type:'region'});}}
 function notify(m){$('status').textContent=m;}
 function cityName(){return $('customCity').value.trim()||$('city').value;}
-function initCountries(){
-  var prev=$('country').value||'IQ';
-  var n=names(currentLang==='ar'?'ar':'en');
-  $('country').innerHTML='';
-  ALL.slice().sort(function(a,b){try{return n.of(a).localeCompare(n.of(b));}catch(e){return 0;}}).forEach(function(code){
-    try{var o=document.createElement('option');o.value=code;o.textContent=n.of(code);$('country').appendChild(o);}catch(e){}
-  });
-  $('country').value=ALL.indexOf(prev)>=0?prev:'IQ';
-  updateCities();
+function initCountries(){var prev=$('country').value||'IQ';var n=names(currentLang==='ar'?'ar':'en');$('country').innerHTML='';ALL.slice().sort(function(a,b){try{return n.of(a).localeCompare(n.of(b));}catch(e){return 0;}}).forEach(function(code){try{var o=document.createElement('option');o.value=code;o.textContent=n.of(code);$('country').appendChild(o);}catch(e){}});$('country').value=ALL.indexOf(prev)>=0?prev:'IQ';updateCities();}
+async function updateCities(){var code=$('country').value;var countryEn=names('en').of(code);$('city').innerHTML='';var loading=document.createElement('option');loading.textContent=t('loadingCities');$('city').appendChild(loading);var cities=[];if(currentLang==='ar'&&seed[code]){cities=seed[code].slice();}else{try{var r=await fetch('https://countriesnow.space/api/v0.1/countries/cities/q?country='+encodeURIComponent(countryEn));var d=await r.json();if(d&&Array.isArray(d.data))cities=d.data;}catch(e){}if(currentLang==='ar'&&!cities.length&&seed[code])cities=seed[code].slice();}cities=Array.from(new Set(cities)).sort();$('city').innerHTML='';var first=document.createElement('option');first.value='';first.textContent=t('choose');$('city').appendChild(first);cities.forEach(function(name){var o=document.createElement('option');o.value=name;o.textContent=name;$('city').appendChild(o);});if(!cities.length){var o2=document.createElement('option');o2.value=countryEn;o2.textContent=currentLang==='ar'?names('ar').of(code):countryEn;$('city').appendChild(o2);}notify(cities.length+' - '+(currentLang==='ar'?names('ar').of(code):countryEn));}
+function setSelected(lat,lon,title,zoom){selected={lat:lat,lon:lon,title:title};if(map){if(marker)marker.remove();marker=L.marker([lat,lon]).addTo(map).bindPopup(esc(title));map.setView([lat,lon],zoom||12);marker.openPopup();}}
+function buildLayerControl(){if(layerControl)map.removeControl(layerControl);var o={};o[t('streets')]=layers.street;o[t('satellite')]=layers.satellite;o[t('terrain')]=layers.terrain;layerControl=L.control.layers(o).addTo(map);}
+function initMap(){map=L.map('map').setView([33.3152,44.3661],11);layers={street:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}),terrain:L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'})};activeLayer=layers.street.addTo(map);buildLayerControl();cityCenter={lat:33.3152,lon:44.3661,title:'بغداد'};setSelected(33.3152,44.3661,'بغداد',11);}
+function changeLayer(name){if(!layers[name])return;if(activeLayer)map.removeLayer(activeLayer);activeLayer=layers[name].addTo(map);if(marker)marker.bringToFront();}
+function dist(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return Number((2*R*Math.asin(Math.sqrt(s))).toFixed(1));}
+// اختيار مكان: يحدّث الخطة والتكلفة فوراً
+function selectPlace(x){
+  selectedPlace=x;
+  setSelected(x.lat,x.lon,x.name,15);
+  renderPlaces();renderHotels();
+  makePlan();calculate();updateAI();
+  notify('✅ '+t('selectedPlace')+': '+x.name);
 }
-async function updateCities(){
-  var code=$('country').value;
-  var countryEn=names('en').of(code);
-  $('city').innerHTML='';
-  var loading=document.createElement('option');loading.textContent=t('loadingCities');$('city').appendChild(loading);
-  var cities=[];
-  if(currentLang==='ar'&&seed[code]){
-    cities=seed[code].slice();
-  }else{
-    try{
-      var r=await fetch('https://countriesnow.space/api/v0.1/countries/cities/q?country='+encodeURIComponent(countryEn));
-      var d=await r.json();
-      if(d&&Array.isArray(d.data))cities=d.data;
-    }catch(e){}
-    if(currentLang==='ar'&&!cities.length&&seed[code])cities=seed[code].slice();
-  }
-  cities=Array.from(new Set(cities)).sort();
-  $('city').innerHTML='';
-  var first=document.createElement('option');first.value='';first.textContent=t('choose');$('city').appendChild(first);
-  cities.forEach(function(name){var o=document.createElement('option');o.value=name;o.textContent=name;$('city').appendChild(o);});
-  if(!cities.length){var o2=document.createElement('option');o2.value=countryEn;o2.textContent=currentLang==='ar'?names('ar').of(code):countryEn;$('city').appendChild(o2);}
-  notify(cities.length+' - '+(currentLang==='ar'?names('ar').of(code):countryEn));
-}
-function setSelected(lat,lon,title,zoom){
-  selected={lat:lat,lon:lon,title:title};
-  if(map){if(marker)marker.remove();marker=L.marker([lat,lon]).addTo(map).bindPopup(esc(title));map.setView([lat,lon],zoom||12);marker.openPopup();}
-}
-function buildLayerControl(){
-  if(layerControl)map.removeControl(layerControl);
-  var o={};o[t('streets')]=layers.street;o[t('satellite')]=layers.satellite;o[t('terrain')]=layers.terrain;
-  layerControl=L.control.layers(o).addTo(map);
-}
-function initMap(){
-  map=L.map('map').setView([33.3152,44.3661],11);
-  layers={
-    street:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
-    satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}),
-    terrain:L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'})
-  };
-  activeLayer=layers.street.addTo(map);
-  buildLayerControl();
-  setSelected(33.3152,44.3661,'بغداد',11);
-}
-function changeLayer(name){
-  if(!layers[name])return;
-  if(activeLayer)map.removeLayer(activeLayer);
-  activeLayer=layers[name].addTo(map);
-  if(marker)marker.bringToFront();
-}
-function dist(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return (2*R*Math.asin(Math.sqrt(s))).toFixed(1);}
-async function loadPlaces(lat,lon){
-  $('places').textContent=t('loading');
-  var cat=$('category').value;
-  var tags={all:'[tourism~"attraction|museum|viewpoint|hotel|guest_house"]',tourism:'[tourism~"attraction|museum|viewpoint"]',hotel:'[tourism~"hotel|guest_house|hostel"]',restaurant:'[amenity~"restaurant|cafe"]',historic:'[historic]'};
-  var q='[out:json][timeout:25];(nwr(around:12000,'+lat+','+lon+')'+(tags[cat]||tags.all)+'[name];);out center 80;';
-  var servers=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  for(var i=0;i<servers.length;i++){
-    try{
-      var r=await fetch(servers[i],{method:'POST',body:'data='+encodeURIComponent(q)});
-      var text=await r.text();
-      if(text.trim().charAt(0)!=='{')continue;
-      var d=JSON.parse(text);
-      nearby=(d.elements||[]).filter(function(x){return x.tags&&x.tags.name&&(x.lat||(x.center&&x.center.lat));}).map(function(x){
-        return {name:currentLang==='ar'?(x.tags['name:ar']||x.tags.name):x.tags.name,lat:x.lat!==undefined?x.lat:x.center.lat,lon:x.lon!==undefined?x.lon:x.center.lon,type:x.tags.tourism||x.tags.amenity||x.tags.historic||'Place',stars:x.tags.stars||''};
-      });
-      hotels=nearby.filter(function(x){return ['hotel','guest_house','hostel'].indexOf(x.type)>=0;});
-      renderPlaces();renderHotels();return;
-    }catch(e){}
-  }
-  $('places').textContent=t('noData');
-}
-function renderPlaces(){
-  var box=$('places');box.innerHTML='';
-  if(!nearby.length){box.textContent=t('noData');return;}
-  nearby.forEach(function(x){
-    var div=document.createElement('article');div.className='place';
-    div.innerHTML='<strong>'+esc(x.name)+'</strong> <span class="badge">'+esc(x.type)+'</span><p class="muted">📏 '+(selected?dist(selected.lat,selected.lon,x.lat,x.lon):'?')+' km</p>';
-    var b=document.createElement('button');b.textContent=t('show');
-    b.onclick=function(){setSelected(x.lat,x.lon,x.name,15);};
-    div.appendChild(b);box.appendChild(div);
-  });
-}
-function hotelEst(h){
-  var hash=0;for(var i=0;i<h.name.length;i++)hash=(hash*31+h.name.charCodeAt(i))%997;
-  var stars=Number(h.stars)||(3+(hash%3));
-  var price=(stars===5?180:stars===4?110:65)+(hash%60);
-  var discount=[0,10,15,20,25][hash%5];
-  return {stars:stars,price:price,final:Math.round(price*(1-discount/100)),discount:discount,rooms:1+(hash%12)};
-}
-function renderHotels(){
-  var box=$('hotelsBox');
-  if(!hotels.length){box.innerHTML='<h2>'+t('hotels')+'</h2><p class="muted">'+t('noData')+'</p>';return;}
-  box.innerHTML='<h2>'+t('hotels')+' - '+esc(selected?selected.title:'')+'</h2>';
-  hotels.slice().sort(function(a,b){return hotelEst(b).stars-hotelEst(a).stars;}).slice(0,12).forEach(function(h){
-    var e=hotelEst(h);
-    var card=document.createElement('article');card.className='place';
-    card.innerHTML='<img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&auto=format&fit=crop" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:12px"><h3>'+esc(h.name)+' '+'⭐'.repeat(e.stars)+'</h3><p>📏 '+(selected?dist(selected.lat,selected.lon,h.lat,h.lon):'?')+' km • 📶 WiFi • 🍳 Breakfast • 🏊 Pool</p><p>'+(e.discount?'<s>$'+e.price+'</s> <b style="color:red">-'+e.discount+'% '+t('discount')+'</b><br>':'')+'<b style="font-size:22px;color:#0ea5e9">$'+e.final+'</b> '+t('night')+'</p><p>'+(e.rooms<=3?'🔴 '+t('few')+': '+e.rooms:'🟢 '+t('available')+': '+e.rooms)+'</p><a target="_blank" href="https://www.booking.com/searchresults.html?ss='+encodeURIComponent(h.name+' '+(selected?selected.title:''))+'"><button>'+t('book')+'</button></a> ';
-    var b=document.createElement('button');b.textContent=t('show');b.onclick=function(){setSelected(h.lat,h.lon,h.name,16);};
-    card.appendChild(b);box.appendChild(card);
-  });
-}
-async function loadWeather(lat,lon){
-  var box=$('weatherBox');box.innerHTML='<h2>'+t('weather')+'</h2><p>'+t('loading')+'</p>';
-  try{
-    var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7';
-    var d=await (await fetch(url)).json();var c=d.current;
-    var bad=c.precipitation>2||c.wind_speed_10m>40||c.temperature_2m<0||c.temperature_2m>45;
-    var days='';
-    d.daily.time.forEach(function(day,i){days+='<div class="place"><strong>'+day+'</strong><br>'+Math.round(d.daily.temperature_2m_min[i])+'° - '+Math.round(d.daily.temperature_2m_max[i])+'°<br>🌧️ '+(d.daily.precipitation_probability_max[i]||0)+'%</div>';});
-    box.innerHTML='<h2>'+t('weather')+' - '+esc(selected?selected.title:'')+'</h2><p style="font-size:26px"><strong>'+Math.round(c.temperature_2m)+'°</strong></p><p class="muted">💧 '+c.relative_humidity_2m+'% • 🌧️ '+c.precipitation+' mm • 💨 '+c.wind_speed_10m+' km/h<br>🌅 '+d.daily.sunrise[0].slice(11)+' • 🌇 '+d.daily.sunset[0].slice(11)+'</p><p><strong>'+(bad?t('no'):t('yes'))+'</strong></p>'+days;
-  }catch(e){box.innerHTML='<h2>'+t('weather')+'</h2><p>'+t('noData')+'</p>';}
-  updateAI();
-}
-function updateAI(){
-  var box=$('aiBox');
-  if(!selected){box.innerHTML='<h2>'+t('ai')+'</h2><p class="muted">'+t('choose')+'</p>';return;}
-  box.innerHTML='<h2>'+t('ai')+'</h2><p><b>'+esc(selected.title)+'</b> • '+nearby.length+' places • '+hotels.length+' hotels</p>';
+async function loadPlaces(lat,lon){$('places').textContent=t('loading');var cat=$('category').value;var tags={all:'[tourism~"attraction|museum|viewpoint|hotel|guest_house"]',tourism:'[tourism~"attraction|museum|viewpoint"]',hotel:'[tourism~"hotel|guest_house|hostel"]',restaurant:'[amenity~"restaurant|cafe"]',historic:'[historic]'};var q='[out:json][timeout:25];(nwr(around:12000,'+lat+','+lon+')'+(tags[cat]||tags.all)+'[name];);out center 80;';var servers=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];for(var i=0;i<servers.length;i++){try{var r=await fetch(servers[i],{method:'POST',body:'data='+encodeURIComponent(q)});var text=await r.text();if(text.trim().charAt(0)!=='{')continue;var d=JSON.parse(text);nearby=(d.elements||[]).filter(function(x){return x.tags&&x.tags.name&&(x.lat||(x.center&&x.center.lat));}).map(function(x){return {name:currentLang==='ar'?(x.tags['name:ar']||x.tags.name):x.tags.name,lat:x.lat!==undefined?x.lat:x.center.lat,lon:x.lon!==undefined?x.lon:x.center.lon,type:x.tags.tourism||x.tags.amenity||x.tags.historic||'Place',stars:x.tags.stars||''};});hotels=nearby.filter(function(x){return ['hotel','guest_house','hostel'].indexOf(x.type)>=0;});selectedPlace=nearby[0]||null;renderPlaces();renderHotels();makePlan();calculate();return;}catch(e){}}$('places').textContent=t('noData');}
+function renderPlaces(){var box=$('places');box.innerHTML='';if(!nearby.length){box.textContent=t('noData');return;}nearby.forEach(function(x){var div=document.createElement('article');div.className='place'+(selectedPlace&&selectedPlace.name===x.name?' selected':'');div.innerHTML='<strong>'+esc(x.name)+'</strong> <span class="badge">'+esc(x.type)+'</span><p class="muted">📏 '+(cityCenter?dist(cityCenter.lat,cityCenter.lon,x.lat,x.lon):'?')+' km</p>';var b=document.createElement('button');b.textContent=t('show');b.onclick=function(){selectPlace(x);};div.appendChild(b);box.appendChild(div);});}
+function hotelEst(h){var hash=0;for(var i=0;i<h.name.length;i++)hash=(hash*31+h.name.charCodeAt(i))%997;var stars=Number(h.stars)||(3+(hash%3));var price=(stars===5?180:stars===4?110:65)+(hash%60);var discount=[0,10,15,20,25][hash%5];return {stars:stars,price:price,final:Math.round(price*(1-discount/100)),discount:discount,rooms:1+(hash%12)};}
+function renderHotels(){var box=$('hotelsBox');if(!hotels.length){box.innerHTML='<h2>'+t('hotels')+'</h2><p class="muted">'+t('noData')+'</p>';return;}box.innerHTML='<h2>'+t('hotels')+' - '+esc(cityCenter?cityCenter.title:'')+'</h2>';hotels.slice().sort(function(a,b){return hotelEst(b).stars-hotelEst(a).stars;}).slice(0,12).forEach(function(h){var e=hotelEst(h);var card=document.createElement('article');card.className='place'+(selectedPlace&&selectedPlace.name===h.name?' selected':'');card.innerHTML='<img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&auto=format&fit=crop" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:12px"><h3>'+esc(h.name)+' '+'⭐'.repeat(e.stars)+'</h3><p>📏 '+(cityCenter?dist(cityCenter.lat,cityCenter.lon,h.lat,h.lon):'?')+' km • 📶 WiFi • 🍳 Breakfast • 🏊 Pool</p><p>'+(e.discount?'<s>$'+e.price+'</s> <b style="color:red">-'+e.discount+'% '+t('discount')+'</b><br>':'')+'<b style="font-size:22px;color:#0ea5e9">$'+e.final+'</b> '+t('night')+'</p><p>'+(e.rooms<=3?'🔴 '+t('few')+': '+e.rooms:'🟢 '+t('available')+': '+e.rooms)+'</p><a target="_blank" href="https://www.booking.com/searchresults.html?ss='+encodeURIComponent(h.name+' '+(cityCenter?cityCenter.title:''))+'"><button>'+t('book')+'</button></a> ';var b=document.createElement('button');b.textContent=t('show');b.onclick=function(){selectPlace(h);};card.appendChild(b);box.appendChild(card);});}
+async function loadWeather(lat,lon){var box=$('weatherBox');box.innerHTML='<h2>'+t('weather')+'</h2><p>'+t('loading')+'</p>';try{var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7';var d=await (await fetch(url)).json();var c=d.current;var bad=c.precipitation>2||c.wind_speed_10m>40||c.temperature_2m<0||c.temperature_2m>45;var days='';d.daily.time.forEach(function(day,i){days+='<div class="place"><strong>'+day+'</strong><br>'+Math.round(d.daily.temperature_2m_min[i])+'° - '+Math.round(d.daily.temperature_2m_max[i])+'°<br>🌧️ '+(d.daily.precipitation_probability_max[i]||0)+'%</div>';});box.innerHTML='<h2>'+t('weather')+' - '+esc(cityCenter?cityCenter.title:'')+'</h2><p style="font-size:26px"><strong>'+Math.round(c.temperature_2m)+'°</strong></p><p class="muted">💧 '+c.relative_humidity_2m+'% • 🌧️ '+c.precipitation+' mm • 💨 '+c.wind_speed_10m+' km/h<br>🌅 '+d.daily.sunrise[0].slice(11)+' • 🌇 '+d.daily.sunset[0].slice(11)+'</p><p><strong>'+(bad?t('no'):t('yes'))+'</strong></p>'+days;}catch(e){box.innerHTML='<h2>'+t('weather')+'</h2><p>'+t('noData')+'</p>';}updateAI();}
+function updateAI(){var box=$('aiBox');if(!cityCenter){box.innerHTML='<h2>'+t('ai')+'</h2><p class="muted">'+t('choose')+'</p>';return;}box.innerHTML='<h2>'+t('ai')+'</h2><p><b>'+esc(cityCenter.title)+'</b> • '+nearby.length+' places • '+hotels.length+' hotels'+(selectedPlace?'<br>📍 '+t('selectedPlace')+': <b>'+esc(selectedPlace.name)+'</b>':'')+'</p>';}
+function makePlan(){
+  var n=Math.max(1,Math.min(14,Number($('days').value)||3));
+  var list=nearby.slice();
+  if(selectedPlace)list=[selectedPlace].concat(list.filter(function(x){return x.name!==selectedPlace.name;}));
+  var out=[];
+  for(var i=0;i<n;i++)out.push((i+1)+': '+(list[i]?list[i].name:'Free tour'));
+  $('planOutput').textContent=(selectedPlace?t('selectedPlace')+': '+selectedPlace.name+'\n':'')+out.join('\n');
 }
 function calculate(){
   var days=Math.max(1,Number($('days').value)||3),people=Math.max(1,Number($('peopleCount').value)||2),level=$('tripLevel').value;
   var p={budget:{h:35,f:15,tr:8},medium:{h:80,f:30,tr:15},luxury:{h:200,f:70,tr:35}}[level];
-  var total=p.h*days+p.f*days*people+p.tr*days+250*people;
-  $('costBox').innerHTML='<h2>'+t('cost')+'</h2><p style="font-size:22px"><b style="color:#0ea5e9">$'+total+'</b></p>';
+  var hotelCost=p.h*days;
+  if(selectedPlace&&['hotel','guest_house','hostel'].indexOf(selectedPlace.type)>=0)hotelCost=hotelEst(selectedPlace).final*days;
+  var food=p.f*days*people;
+  var transport=p.tr*days;
+  var placeTransport=0,placeDist=0;
+  if(selectedPlace&&cityCenter){placeDist=dist(cityCenter.lat,cityCenter.lon,selectedPlace.lat,selectedPlace.lon);placeTransport=Math.round(placeDist*2*people);}
+  var flight=250*people;
+  var total=hotelCost+food+transport+placeTransport+flight;
+  $('costBox').innerHTML='<h2>'+t('cost')+'</h2>'+
+  (selectedPlace?'<p>📍 '+t('selectedPlace')+': <b>'+esc(selectedPlace.name)+'</b> • 📏 '+placeDist+' km</p>':'')+
+  '<p>🏨 $'+hotelCost+'<br>🍽️ $'+food+'<br>🚕 $'+transport+'<br>📍 '+t('transport')+': $'+placeTransport+'<br>✈️ $'+flight+'</p>'+
+  '<p style="font-size:22px">'+t('total')+': <b style="color:#0ea5e9">$'+total+'</b></p>';
 }
-async function explore(){
-  var city=cityName();if(!city){notify(t('choose'));return;}
-  notify(t('loading')+' '+city);
-  try{
-    var country=names('en').of($('country').value);
-    var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city+', '+country));
-    var a=await r.json();if(!a.length)throw new Error('Not found');
-    var lat=Number(a[0].lat),lon=Number(a[0].lon);
-    setSelected(lat,lon,city,12);notify('✅ '+city);
-    await Promise.all([loadPlaces(lat,lon),loadWeather(lat,lon)]);
-    calculate();updateAI();
-  }catch(e){notify('⚠️ '+e.message);}
-}
-function refreshAuth(){
-  var logged=!!currentUser;
-  $('authStatus').textContent=logged?'✅ '+(currentUser.email||''):'';
-  $('signup').style.display=logged?'none':'';
-  $('signin').style.display=logged?'none':'';
-  $('email').style.display=logged?'none':'';
-  $('password').style.display=logged?'none':'';
-  $('signout').style.display=logged?'':'none';
-  $('publish').disabled=!logged;
-}
-async function authAction(kind){
-  if(!sb){alert('Supabase not configured');return;}
-  try{
-    if(kind==='out'){await sb.auth.signOut();currentUser=null;refreshAuth();return;}
-    var email=$('email').value.trim(),password=$('password').value;
-    var r=kind==='up'?await sb.auth.signUp({email:email,password:password}):await sb.auth.signInWithPassword({email:email,password:password});
-    if(r.error)throw r.error;
-  }catch(e){$('authStatus').textContent='⚠️ '+e.message;}
-}
+async function explore(){var city=cityName();if(!city){notify(t('choose'));return;}notify(t('loading')+' '+city);try{var country=names('en').of($('country').value);var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city+', '+country));var a=await r.json();if(!a.length)throw new Error('Not found');var lat=Number(a[0].lat),lon=Number(a[0].lon);cityCenter={lat:lat,lon:lon,title:city};selectedPlace=null;setSelected(lat,lon,city,12);notify('✅ '+city);await Promise.all([loadPlaces(lat,lon),loadWeather(lat,lon)]);calculate();updateAI();}catch(e){notify('⚠️ '+e.message);}}
+function refreshAuth(){var logged=!!currentUser;$('authStatus').textContent=logged?'✅ '+(currentUser.email||''):'';$('signup').style.display=logged?'none':'';$('signin').style.display=logged?'none':'';$('email').style.display=logged?'none':'';$('password').style.display=logged?'none':'';$('signout').style.display=logged?'':'none';$('publish').disabled=!logged;}
+async function authAction(kind){if(!sb){alert('Supabase not configured');return;}try{if(kind==='out'){await sb.auth.signOut();currentUser=null;refreshAuth();return;}var email=$('email').value.trim(),password=$('password').value;var r=kind==='up'?await sb.auth.signUp({email:email,password:password}):await sb.auth.signInWithPassword({email:email,password:password});if(r.error)throw r.error;}catch(e){$('authStatus').textContent='⚠️ '+e.message;}}
 function init(){
-  var sel=$('siteLanguage');sel.innerHTML='';
-  Object.keys(UI).forEach(function(code){var o=document.createElement('option');o.value=code;o.textContent=UI[code].name;sel.appendChild(o);});
-  sel.value=currentLang;
-  sel.onchange=function(){
-    currentLang=sel.value;localStorage.setItem('siteLanguage',currentLang);
-    applyTranslations();initCountries();buildLayerControl();
-    if(nearby.length)renderPlaces();
-    renderHotels();updateAI();
-    if(selected)loadWeather(selected.lat,selected.lon);
-    else $('weatherBox').innerHTML='<h2>'+t('weather')+'</h2><p class="muted">'+t('choose')+'</p>';
-  };
+  var sel=$('siteLanguage');sel.innerHTML='';Object.keys(UI).forEach(function(code){var o=document.createElement('option');o.value=code;o.textContent=UI[code].name;sel.appendChild(o);});sel.value=currentLang;
+  sel.onchange=function(){currentLang=sel.value;localStorage.setItem('siteLanguage',currentLang);applyTranslations();initCountries();buildLayerControl();if(nearby.length)renderPlaces();renderHotels();makePlan();calculate();updateAI();if(cityCenter)loadWeather(cityCenter.lat,cityCenter.lon);};
   applyTranslations();
   if(localStorage.getItem('we-theme')==='dark')document.body.classList.add('dark');
   $('theme').onclick=function(){var d=document.body.classList.toggle('dark');localStorage.setItem('we-theme',d?'dark':'light');};
   initCountries();initMap();
   $('weatherBox').innerHTML='<h2>'+t('weather')+'</h2><p class="muted">'+t('choose')+'</p>';
   $('hotelsBox').innerHTML='<h2>'+t('hotels')+'</h2><p class="muted">'+t('choose')+'</p>';
-  $('costBox').innerHTML='<h2>'+t('cost')+'</h2>';
-  updateAI();
+  $('costBox').innerHTML='<h2>'+t('cost')+'</h2>';updateAI();calculate();
   $('country').onchange=updateCities;
   $('explore').onclick=explore;
-  $('category').onchange=function(){if(selected)loadPlaces(selected.lat,selected.lon);};
+  $('category').onchange=function(){if(cityCenter)loadPlaces(cityCenter.lat,cityCenter.lon);};
   $('locate').onclick=function(){if(selected)setSelected(selected.lat,selected.lon,selected.title,14);};
   $('osm').onclick=function(){changeLayer('street');};
   $('satellite').onclick=function(){changeLayer('satellite');};
   $('terrainBtn').onclick=function(){changeLayer('terrain');};
-  $('plan').onclick=function(){
-    var n=Math.max(1,Math.min(14,Number($('days').value)||3)),out=[];
-    for(var i=0;i<n;i++)out.push((i+1)+': '+(nearby[i]?nearby[i].name:'Free tour'));
-    $('planOutput').textContent=out.join('\n');calculate();
-  };
+  $('plan').onclick=function(){makePlan();calculate();};
+  $('days').onchange=function(){makePlan();calculate();};
+  $('peopleCount').onchange=calculate;
+  $('tripLevel').onchange=calculate;
   $('signup').onclick=function(){authAction('up');};
   $('signin').onclick=function(){authAction('in');};
   $('signout').onclick=function(){authAction('out');};
-  $('resendConfirmation').onclick=async function(){
-    if(!sb)return;
-    var r=await sb.auth.resend({type:'signup',email:$('email').value.trim(),options:{emailRedirectTo:location.href}});
-    $('authStatus').textContent=r.error?r.error.message:'✅';
-  };
-  $('publish').onclick=async function(){
-    if(!sb||!currentUser)return;
-    var name=$('displayName').value.trim(),text=$('reviewText').value.trim();
-    if(!name||!text)return;
-    await sb.from('reviews').insert({user_id:currentUser.id,place_key:selected?selected.title:cityName(),display_name:name,body:text,rating:Number($('rating').value)});
-    alert('✅');
-  };
+  $('resendConfirmation').onclick=async function(){if(!sb)return;var r=await sb.auth.resend({type:'signup',email:$('email').value.trim(),options:{emailRedirectTo:location.href}});$('authStatus').textContent=r.error?r.error.message:'✅';};
+  $('publish').onclick=async function(){if(!sb||!currentUser)return;var name=$('displayName').value.trim(),text=$('reviewText').value.trim();if(!name||!text)return;await sb.from('reviews').insert({user_id:currentUser.id,place_key:selectedPlace?selectedPlace.name:(cityCenter?cityCenter.title:cityName()),display_name:name,body:text,rating:Number($('rating').value)});alert('✅');};
   var cfg=window.WORLD_EXPLORER_CONFIG||{};
-  if(cfg.supabaseUrl&&cfg.supabasePublishableKey&&window.supabase){
-    sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
-    sb.auth.getSession().then(function(res){currentUser=res.data.session?res.data.session.user:null;refreshAuth();});
-    sb.auth.onAuthStateChange(function(_e,s){currentUser=s?s.user:null;refreshAuth();});
-  }
+  if(cfg.supabaseUrl&&cfg.supabasePublishableKey&&window.supabase){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);sb.auth.getSession().then(function(res){currentUser=res.data.session?res.data.session.user:null;refreshAuth();});sb.auth.onAuthStateChange(function(_e,s){currentUser=s?s.user:null;refreshAuth();});}
   refreshAuth();
 }
 init();
