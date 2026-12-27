@@ -189,3 +189,33 @@ async function loadFavorites() {
 
 $('saveFavorite').addEventListener('click', saveFavorite);
 $('loadFavorites').addEventListener('click', loadFavorites);
+// World Explorer - Language System
+const supportedLanguages = ['ar', 'en', 'fr', 'es', 'tr'];
+
+function changeSiteLanguage(language) {
+  if (!supportedLanguages.includes(language)) {
+    language = 'ar';
+  }
+
+  document.documentElement.lang = language;
+  document.documentElement.dir =
+    language === 'ar' ? 'rtl' : 'ltr';
+
+  localStorage.setItem('siteLanguage', language);
+}
+
+const languageSelector = document.getElementById('siteLanguage');
+
+if (languageSelector) {
+  const savedLanguage = localStorage.getItem('siteLanguage') || 'ar';
+
+  languageSelector.value = supportedLanguages.includes(savedLanguage)
+    ? savedLanguage
+    : 'ar';
+
+  changeSiteLanguage(languageSelector.value);
+
+  languageSelector.addEventListener('change', function () {
+    changeSiteLanguage(this.value);
+  });
+}
