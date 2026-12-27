@@ -130,7 +130,7 @@ async function loadPlaces(lat,lon){
   const tags={all:'[tourism~"attraction|museum|viewpoint|hotel|guest_house"]',tourism:'[tourism~"attraction|museum|viewpoint"]',hotel:'[tourism~"hotel|guest_house|hostel"]',restaurant:'[amenity~"restaurant|cafe"]',historic:'[historic]'};
   const q=`[out:json][timeout:25];(nwr(around:12000,${lat},${lon})${tags[cat]||tags.all}[name];);out center 80;`;
   try{
-    const r=await fetch('https://overpass.kumi.systems/api/interpreter',{method:'POST',body:new URLSearchParams({data:[STRIPPED]
+const r = await fetch('https://overpass.kumi.systems/api/interpreter', {method:'POST', body:'data=' + encodeURIComponent(q)});
     const d=await r.json();
     nearby=(d.elements||[]).filter(x=>x.tags?.name&&(x.lat||x.center?.lat)).map(x=>({name:x.tags['name:ar']||x.tags.name,lat:x.lat??x.center.lat,lon:x.lon??x.center.lon,type:x.tags.tourism||x.tags.amenity||x.tags.historic||'معلم',hours:x.tags.opening_hours||'',website:x.tags.website||'',phone:x.tags.phone||'',stars:x.tags.stars||''}));
     hotels=nearby.filter(x=>['hotel','guest_house','hostel'].includes(x.type));
