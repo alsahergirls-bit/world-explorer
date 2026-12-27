@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رحّال العالم | World Rahhal</title>
+<meta name="description" content="رحّال العالم: خارطة العالم، مدن ومحافظات، فنادق وأسعار، طقس، خطة رحلة وتكلفة، وتجارب مسافرين.">
+<meta property="og:title" content="رحّال العالم | World Rahhal">
+<meta property="og:description" content="اكتشف مدن العالم، الفنادق والأسعار والطقس وخطة رحلتك من مكان واحد.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alsahergirls-bit.github.io/world-explorer/">
+<meta property="og:image" content="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=80&auto=format&fit=crop">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#eff5f8;--card:#fff;--ink:#193348;--sub:#5c7181;--border:#d9e6eb;--brand:#087f86;--soft:#e2f4f3}
@@ -21,6 +28,7 @@ button{background:var(--brand);border:0;border-radius:9px;color:#fff;padding:11p
 #map{height:480px;border-radius:14px;z-index:0}.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .place{border:1px solid var(--border);border-radius:12px;padding:13px;margin:8px 0}.place.selected{border:3px solid #087f86;background:var(--soft)}
 .notice{padding:12px;border-radius:10px;background:var(--soft)}
+.review{border-bottom:1px solid var(--border);padding:12px 0}
 footer{text-align:center;color:var(--sub);padding:24px}header button{background:#ffffff24;border:1px solid #ffffff80}header select{width:auto;background:#fff;color:#193348}
 @media(max-width:600px){#map{height:380px}}
 </style>
@@ -80,9 +88,12 @@ footer{text-align:center;color:var(--sub);padding:24px}header button{background:
 <div><label data-i18n="rating">التقييم</label><select id="rating"><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option></select></div>
 <div><label data-i18n="photo">صورة</label><input id="photo" type="file" accept="image/*"></div>
 </div><label data-i18n="yourReview">تجربتك</label><textarea id="reviewText" rows="3"></textarea>
-<button id="publish" data-i18n="publish">📷 نشر</button><div id="reviews"></div></section>
+<button id="publish" data-i18n="publish">📷 نشر</button><p id="reviewStatus"></p><div id="reviews"></div></section>
+<section class="card"><h2>🔒 الخصوصية | Privacy</h2>
+<p class="muted">نستخدم بريدك الإلكتروني فقط لإنشاء حسابك وتسجيل دخولك. التقييمات واسم العرض اللي تنشرها تظهر للعامة. ما نبيع بياناتك، وتكدر تطلب حذف حسابك وتقييماتك بمراسلة صاحب الموقع.</p>
+<p class="muted">We use your email only for your account. Reviews and display names you publish are public. We do not sell your data.</p></section>
 </main>
-<footer>رحّال العالم | World Rahhal</footer>
+<footer>رحّال العالم | World Rahhal • © OpenStreetMap • © Esri</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -117,45 +128,32 @@ function buildLayerControl(){if(layerControl)map.removeControl(layerControl);var
 function initMap(){map=L.map('map').setView([33.3152,44.3661],11);layers={street:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}),terrain:L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'})};activeLayer=layers.street.addTo(map);buildLayerControl();cityCenter={lat:33.3152,lon:44.3661,title:'بغداد'};setSelected(33.3152,44.3661,'بغداد',11);}
 function changeLayer(name){if(!layers[name])return;if(activeLayer)map.removeLayer(activeLayer);activeLayer=layers[name].addTo(map);if(marker)marker.bringToFront();}
 function dist(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return Number((2*R*Math.asin(Math.sqrt(s))).toFixed(1));}
-// اختيار مكان: يحدّث الخطة والتكلفة فوراً
-function selectPlace(x){
-  selectedPlace=x;
-  setSelected(x.lat,x.lon,x.name,15);
-  renderPlaces();renderHotels();
-  makePlan();calculate();updateAI();
-  notify('✅ '+t('selectedPlace')+': '+x.name);
-}
+function selectPlace(x){selectedPlace=x;setSelected(x.lat,x.lon,x.name,15);renderPlaces();renderHotels();makePlan();calculate();updateAI();loadReviews();notify('✅ '+t('selectedPlace')+': '+x.name);}
 async function loadPlaces(lat,lon){$('places').textContent=t('loading');var cat=$('category').value;var tags={all:'[tourism~"attraction|museum|viewpoint|hotel|guest_house"]',tourism:'[tourism~"attraction|museum|viewpoint"]',hotel:'[tourism~"hotel|guest_house|hostel"]',restaurant:'[amenity~"restaurant|cafe"]',historic:'[historic]'};var q='[out:json][timeout:25];(nwr(around:12000,'+lat+','+lon+')'+(tags[cat]||tags.all)+'[name];);out center 80;';var servers=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];for(var i=0;i<servers.length;i++){try{var r=await fetch(servers[i],{method:'POST',body:'data='+encodeURIComponent(q)});var text=await r.text();if(text.trim().charAt(0)!=='{')continue;var d=JSON.parse(text);nearby=(d.elements||[]).filter(function(x){return x.tags&&x.tags.name&&(x.lat||(x.center&&x.center.lat));}).map(function(x){return {name:currentLang==='ar'?(x.tags['name:ar']||x.tags.name):x.tags.name,lat:x.lat!==undefined?x.lat:x.center.lat,lon:x.lon!==undefined?x.lon:x.center.lon,type:x.tags.tourism||x.tags.amenity||x.tags.historic||'Place',stars:x.tags.stars||''};});hotels=nearby.filter(function(x){return ['hotel','guest_house','hostel'].indexOf(x.type)>=0;});selectedPlace=nearby[0]||null;renderPlaces();renderHotels();makePlan();calculate();return;}catch(e){}}$('places').textContent=t('noData');}
 function renderPlaces(){var box=$('places');box.innerHTML='';if(!nearby.length){box.textContent=t('noData');return;}nearby.forEach(function(x){var div=document.createElement('article');div.className='place'+(selectedPlace&&selectedPlace.name===x.name?' selected':'');div.innerHTML='<strong>'+esc(x.name)+'</strong> <span class="badge">'+esc(x.type)+'</span><p class="muted">📏 '+(cityCenter?dist(cityCenter.lat,cityCenter.lon,x.lat,x.lon):'?')+' km</p>';var b=document.createElement('button');b.textContent=t('show');b.onclick=function(){selectPlace(x);};div.appendChild(b);box.appendChild(div);});}
 function hotelEst(h){var hash=0;for(var i=0;i<h.name.length;i++)hash=(hash*31+h.name.charCodeAt(i))%997;var stars=Number(h.stars)||(3+(hash%3));var price=(stars===5?180:stars===4?110:65)+(hash%60);var discount=[0,10,15,20,25][hash%5];return {stars:stars,price:price,final:Math.round(price*(1-discount/100)),discount:discount,rooms:1+(hash%12)};}
 function renderHotels(){var box=$('hotelsBox');if(!hotels.length){box.innerHTML='<h2>'+t('hotels')+'</h2><p class="muted">'+t('noData')+'</p>';return;}box.innerHTML='<h2>'+t('hotels')+' - '+esc(cityCenter?cityCenter.title:'')+'</h2>';hotels.slice().sort(function(a,b){return hotelEst(b).stars-hotelEst(a).stars;}).slice(0,12).forEach(function(h){var e=hotelEst(h);var card=document.createElement('article');card.className='place'+(selectedPlace&&selectedPlace.name===h.name?' selected':'');card.innerHTML='<img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80&auto=format&fit=crop" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:12px"><h3>'+esc(h.name)+' '+'⭐'.repeat(e.stars)+'</h3><p>📏 '+(cityCenter?dist(cityCenter.lat,cityCenter.lon,h.lat,h.lon):'?')+' km • 📶 WiFi • 🍳 Breakfast • 🏊 Pool</p><p>'+(e.discount?'<s>$'+e.price+'</s> <b style="color:red">-'+e.discount+'% '+t('discount')+'</b><br>':'')+'<b style="font-size:22px;color:#0ea5e9">$'+e.final+'</b> '+t('night')+'</p><p>'+(e.rooms<=3?'🔴 '+t('few')+': '+e.rooms:'🟢 '+t('available')+': '+e.rooms)+'</p><a target="_blank" href="https://www.booking.com/searchresults.html?ss='+encodeURIComponent(h.name+' '+(cityCenter?cityCenter.title:''))+'"><button>'+t('book')+'</button></a> ';var b=document.createElement('button');b.textContent=t('show');b.onclick=function(){selectPlace(h);};card.appendChild(b);box.appendChild(card);});}
 async function loadWeather(lat,lon){var box=$('weatherBox');box.innerHTML='<h2>'+t('weather')+'</h2><p>'+t('loading')+'</p>';try{var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7';var d=await (await fetch(url)).json();var c=d.current;var bad=c.precipitation>2||c.wind_speed_10m>40||c.temperature_2m<0||c.temperature_2m>45;var days='';d.daily.time.forEach(function(day,i){days+='<div class="place"><strong>'+day+'</strong><br>'+Math.round(d.daily.temperature_2m_min[i])+'° - '+Math.round(d.daily.temperature_2m_max[i])+'°<br>🌧️ '+(d.daily.precipitation_probability_max[i]||0)+'%</div>';});box.innerHTML='<h2>'+t('weather')+' - '+esc(cityCenter?cityCenter.title:'')+'</h2><p style="font-size:26px"><strong>'+Math.round(c.temperature_2m)+'°</strong></p><p class="muted">💧 '+c.relative_humidity_2m+'% • 🌧️ '+c.precipitation+' mm • 💨 '+c.wind_speed_10m+' km/h<br>🌅 '+d.daily.sunrise[0].slice(11)+' • 🌇 '+d.daily.sunset[0].slice(11)+'</p><p><strong>'+(bad?t('no'):t('yes'))+'</strong></p>'+days;}catch(e){box.innerHTML='<h2>'+t('weather')+'</h2><p>'+t('noData')+'</p>';}updateAI();}
 function updateAI(){var box=$('aiBox');if(!cityCenter){box.innerHTML='<h2>'+t('ai')+'</h2><p class="muted">'+t('choose')+'</p>';return;}box.innerHTML='<h2>'+t('ai')+'</h2><p><b>'+esc(cityCenter.title)+'</b> • '+nearby.length+' places • '+hotels.length+' hotels'+(selectedPlace?'<br>📍 '+t('selectedPlace')+': <b>'+esc(selectedPlace.name)+'</b>':'')+'</p>';}
-function makePlan(){
-  var n=Math.max(1,Math.min(14,Number($('days').value)||3));
-  var list=nearby.slice();
-  if(selectedPlace)list=[selectedPlace].concat(list.filter(function(x){return x.name!==selectedPlace.name;}));
-  var out=[];
-  for(var i=0;i<n;i++)out.push((i+1)+': '+(list[i]?list[i].name:'Free tour'));
-  $('planOutput').textContent=(selectedPlace?t('selectedPlace')+': '+selectedPlace.name+'\n':'')+out.join('\n');
+function makePlan(){var n=Math.max(1,Math.min(14,Number($('days').value)||3));var list=nearby.slice();if(selectedPlace)list=[selectedPlace].concat(list.filter(function(x){return x.name!==selectedPlace.name;}));var out=[];for(var i=0;i<n;i++)out.push((i+1)+': '+(list[i]?list[i].name:'Free tour'));$('planOutput').textContent=(selectedPlace?t('selectedPlace')+': '+selectedPlace.name+'\n':'')+out.join('\n');}
+function calculate(){var days=Math.max(1,Number($('days').value)||3),people=Math.max(1,Number($('peopleCount').value)||2),level=$('tripLevel').value;var p={budget:{h:35,f:15,tr:8},medium:{h:80,f:30,tr:15},luxury:{h:200,f:70,tr:35}}[level];var hotelCost=p.h*days;if(selectedPlace&&['hotel','guest_house','hostel'].indexOf(selectedPlace.type)>=0)hotelCost=hotelEst(selectedPlace).final*days;var food=p.f*days*people;var transport=p.tr*days;var placeTransport=0,placeDist=0;if(selectedPlace&&cityCenter){placeDist=dist(cityCenter.lat,cityCenter.lon,selectedPlace.lat,selectedPlace.lon);placeTransport=Math.round(placeDist*2*people);}var flight=250*people;var total=hotelCost+food+transport+placeTransport+flight;$('costBox').innerHTML='<h2>'+t('cost')+'</h2>'+(selectedPlace?'<p>📍 '+t('selectedPlace')+': <b>'+esc(selectedPlace.name)+'</b> • 📏 '+placeDist+' km</p>':'')+'<p>🏨 $'+hotelCost+'<br>🍽️ $'+food+'<br>🚕 $'+transport+'<br>📍 '+t('transport')+': $'+placeTransport+'<br>✈️ $'+flight+'</p><p style="font-size:22px">'+t('total')+': <b style="color:#0ea5e9">$'+total+'</b></p>';}
+async function explore(){var city=cityName();if(!city){notify(t('choose'));return;}notify(t('loading')+' '+city);try{var country=names('en').of($('country').value);var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city+', '+country));var a=await r.json();if(!a.length)throw new Error('Not found');var lat=Number(a[0].lat),lon=Number(a[0].lon);cityCenter={lat:lat,lon:lon,title:city};selectedPlace=null;setSelected(lat,lon,city,12);notify('✅ '+city);await Promise.all([loadPlaces(lat,lon),loadWeather(lat,lon)]);calculate();updateAI();loadReviews();}catch(e){notify('⚠️ '+e.message);}}
+function reviewKey(){return selectedPlace?selectedPlace.name:(cityCenter?cityCenter.title:cityName());}
+async function loadReviews(){
+  var box=$('reviews');if(!box)return;
+  if(!sb){box.innerHTML='<p class="muted">'+t('loading')+'</p>';return;}
+  var res=await sb.from('reviews').select('*').order('created_at',{ascending:false}).limit(30);
+  if(res.error){box.textContent=res.error.message;return;}
+  box.innerHTML='';
+  var rows=(res.data||[]).filter(function(r){return !reviewKey()||r.place_key===reviewKey()||r.place_key===(cityCenter?cityCenter.title:'');});
+  if(!rows.length)rows=res.data||[];
+  if(!rows.length){box.innerHTML='<p class="muted">'+t('noData')+'</p>';return;}
+  rows.forEach(function(row){
+    var d=document.createElement('div');d.className='review';
+    d.innerHTML='<strong>'+esc(row.display_name)+' '+'⭐'.repeat(row.rating||5)+'</strong> <span class="badge">'+esc(row.place_key||'')+'</span><p>'+esc(row.body)+'</p>';
+    box.appendChild(d);
+  });
 }
-function calculate(){
-  var days=Math.max(1,Number($('days').value)||3),people=Math.max(1,Number($('peopleCount').value)||2),level=$('tripLevel').value;
-  var p={budget:{h:35,f:15,tr:8},medium:{h:80,f:30,tr:15},luxury:{h:200,f:70,tr:35}}[level];
-  var hotelCost=p.h*days;
-  if(selectedPlace&&['hotel','guest_house','hostel'].indexOf(selectedPlace.type)>=0)hotelCost=hotelEst(selectedPlace).final*days;
-  var food=p.f*days*people;
-  var transport=p.tr*days;
-  var placeTransport=0,placeDist=0;
-  if(selectedPlace&&cityCenter){placeDist=dist(cityCenter.lat,cityCenter.lon,selectedPlace.lat,selectedPlace.lon);placeTransport=Math.round(placeDist*2*people);}
-  var flight=250*people;
-  var total=hotelCost+food+transport+placeTransport+flight;
-  $('costBox').innerHTML='<h2>'+t('cost')+'</h2>'+
-  (selectedPlace?'<p>📍 '+t('selectedPlace')+': <b>'+esc(selectedPlace.name)+'</b> • 📏 '+placeDist+' km</p>':'')+
-  '<p>🏨 $'+hotelCost+'<br>🍽️ $'+food+'<br>🚕 $'+transport+'<br>📍 '+t('transport')+': $'+placeTransport+'<br>✈️ $'+flight+'</p>'+
-  '<p style="font-size:22px">'+t('total')+': <b style="color:#0ea5e9">$'+total+'</b></p>';
-}
-async function explore(){var city=cityName();if(!city){notify(t('choose'));return;}notify(t('loading')+' '+city);try{var country=names('en').of($('country').value);var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city+', '+country));var a=await r.json();if(!a.length)throw new Error('Not found');var lat=Number(a[0].lat),lon=Number(a[0].lon);cityCenter={lat:lat,lon:lon,title:city};selectedPlace=null;setSelected(lat,lon,city,12);notify('✅ '+city);await Promise.all([loadPlaces(lat,lon),loadWeather(lat,lon)]);calculate();updateAI();}catch(e){notify('⚠️ '+e.message);}}
 function refreshAuth(){var logged=!!currentUser;$('authStatus').textContent=logged?'✅ '+(currentUser.email||''):'';$('signup').style.display=logged?'none':'';$('signin').style.display=logged?'none':'';$('email').style.display=logged?'none':'';$('password').style.display=logged?'none':'';$('signout').style.display=logged?'':'none';$('publish').disabled=!logged;}
 async function authAction(kind){if(!sb){alert('Supabase not configured');return;}try{if(kind==='out'){await sb.auth.signOut();currentUser=null;refreshAuth();return;}var email=$('email').value.trim(),password=$('password').value;var r=kind==='up'?await sb.auth.signUp({email:email,password:password}):await sb.auth.signInWithPassword({email:email,password:password});if(r.error)throw r.error;}catch(e){$('authStatus').textContent='⚠️ '+e.message;}}
 function init(){
@@ -183,9 +181,22 @@ function init(){
   $('signin').onclick=function(){authAction('in');};
   $('signout').onclick=function(){authAction('out');};
   $('resendConfirmation').onclick=async function(){if(!sb)return;var r=await sb.auth.resend({type:'signup',email:$('email').value.trim(),options:{emailRedirectTo:location.href}});$('authStatus').textContent=r.error?r.error.message:'✅';};
-  $('publish').onclick=async function(){if(!sb||!currentUser)return;var name=$('displayName').value.trim(),text=$('reviewText').value.trim();if(!name||!text)return;await sb.from('reviews').insert({user_id:currentUser.id,place_key:selectedPlace?selectedPlace.name:(cityCenter?cityCenter.title:cityName()),display_name:name,body:text,rating:Number($('rating').value)});alert('✅');};
+  $('publish').onclick=async function(){
+    if(!sb||!currentUser)return;
+    var name=$('displayName').value.trim(),text=$('reviewText').value.trim();
+    if(!name||!text){$('reviewStatus').textContent='⚠️';return;}
+    var res=await sb.from('reviews').insert({user_id:currentUser.id,place_key:reviewKey(),display_name:name,body:text,rating:Number($('rating').value)});
+    if(res.error){$('reviewStatus').textContent='⚠️ '+res.error.message;return;}
+    $('reviewStatus').textContent='✅';$('reviewText').value='';
+    loadReviews();
+  };
   var cfg=window.WORLD_EXPLORER_CONFIG||{};
-  if(cfg.supabaseUrl&&cfg.supabasePublishableKey&&window.supabase){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);sb.auth.getSession().then(function(res){currentUser=res.data.session?res.data.session.user:null;refreshAuth();});sb.auth.onAuthStateChange(function(_e,s){currentUser=s?s.user:null;refreshAuth();});}
+  if(cfg.supabaseUrl&&cfg.supabasePublishableKey&&window.supabase){
+    sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
+    sb.auth.getSession().then(function(res){currentUser=res.data.session?res.data.session.user:null;refreshAuth();});
+    sb.auth.onAuthStateChange(function(_e,s){currentUser=s?s.user:null;refreshAuth();});
+    loadReviews();
+  }
   refreshAuth();
 }
 init();
