@@ -224,7 +224,7 @@ function setupAuth(){
   if(!c.supabaseUrl||!c.supabasePublishableKey||!window.supabase){refreshAuth();return;}
   sb=window.supabase.createClient(c.supabaseUrl,c.supabasePublishableKey);
   sb.auth.getSession().then(({data})=>{currentUser=data.session?data.session.user:null;refreshAuth();});
-  sb.auth.onAuthStateChange((_e,s)=>{currentUser=s?s.user:null;refreshAuth();if(currentUser)loadFavorites();});
+  sb.auth.onAuthStateChange(async(_e,s)=>{currentUser=s?s.user:null;refreshAuth();if(currentUser)loadFavorites();if(_e==='PASSWORD_RECOVERY'){const p=prompt('اكتب كلمة المرور الجديدة (6 أحرف فأكثر)');if(p&&p.length>=6){const {error}=await sb.auth.updateUser({password:p});alert(error?error.message:'✅ تم تغيير كلمة المرور، سجل دخولك بالجديدة');}}});
 }
 function refreshAuth(){
   const logged=!!currentUser;
@@ -256,7 +256,20 @@ async function resendConfirmation(){
   const {error}=await sb.auth.resend({type:'signup',email:email,options:{emailRedirectTo:location.href}});
   if($('authStatus'))$('authStatus').textContent=error?error.message:'تم إرسال التأكيد، افحص ايميلك';
 }
-
+async function forgotPassword(){
+  if(!sb){alert('الحسابات غير مفعلة');return;}
+  const email=$('email').value.trim();
+  if(!email.includes('@')){alert('اكتب إيميلك أولاً ثم اضغط نسيت كلمة المرور');return;}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  if($('authStatus'))$('authStatus').textContent=error?'⚠️ '+error.message:'✅ وصلتك رسالة على إيميلك، اضغط الرابط حتى تحط كلمة مرور جديدة';
+}
+function buildForgotPassword(){
+  if($('forgotPassword')||!$('signin'))return;
+  const b=document.createElement('button');
+  b.id='forgotPassword';b.type='button';b.textContent='🔑 نسيت كلمة المرور؟';
+  b.onclick=forgotPassword;
+  $('signin').after(b);
+}
 function reviewKey(){return selected?selected.title:cityName();}
 async function loadReviews(){
   if(!sb||!$('reviews'))return;
@@ -331,7 +344,7 @@ function init(){
   if($('publish'))$('publish').onclick=publish;
   if($('resendConfirmation'))$('resendConfirmation').onclick=resendConfirmation;
   changeSiteLanguage(currentLang);
-  setupAuth();updateAIBox();
+  buildForgotPassword();setupAuth();updateAIBox();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 init();
