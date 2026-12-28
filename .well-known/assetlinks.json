@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.alsaher.rahhal",
+        "sha256_cert_fingerprints": ["AB:35:99:E6:6A:7C:C4:F2:3F:1D:26:49:25:BB:ED:3A:A8:64:20:A7:A0:5E:3E:8B:7C:09:E5:1D:70:95:E2:A5"]
+      }
+    }]
