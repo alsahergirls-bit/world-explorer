@@ -213,5 +213,30 @@ function init(){
 }
 init();
 </script>
+  <script>
+(function(){
+var b=document.createElement('button');
+b.textContent='🏨 احجز فندق بسعر حقيقي';
+b.style.cssText='position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999;padding:14px 20px;border:none;border-radius:999px;background:#003580;color:#fff;font-size:16px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;font-family:inherit';
+b.onclick=function(){
+var citySel=document.getElementById('city');
+var countrySel=document.getElementById('country');
+var city=citySel&&citySel.value?citySel.value:'';
+var country=countrySel?countrySel.options[countrySel.selectedIndex].text:'';
+var dest=(city+' '+country).trim();
+if(!dest){alert('اختر الدولة والمدينة أولاً');return;}
+var dates=document.querySelectorAll('input[type="date"]');
+var checkin=dates[0]?dates[0].value:'';
+var checkout=dates[1]?dates[1].value:'';
+var g=document.getElementById('guests')||document.getElementById('adults')||document.getElementById('people');
+var adults=g&&g.value?g.value:2;
+var url='https://www.booking.com/searchresults.html?ss='+encodeURIComponent(dest)+'&group_adults='+adults+'&no_rooms=1&group_children=0';
+if(checkin)url+='&checkin='+checkin;
+if(checkout)url+='&checkout='+checkout;
+window.open(url,'_blank');
+};
+document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
