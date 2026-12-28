@@ -91,6 +91,7 @@ footer{text-align:center;color:var(--sub);padding:24px}header button{background:
 <button id="signin" data-i18n="signin">تسجيل الدخول</button>
 <button id="signout" style="display:none" data-i18n="signout">تسجيل الخروج</button>
 <button id="resendConfirmation" type="button" data-i18n="resend">📧 إعادة التأكيد</button>
+  <button id="forgotPassword" type="button">🔑 نسيت كلمة المرور؟</button>
 </div><p id="authStatus"></p></section>
 <section class="card"><h2 data-i18n="reviewsTitle">⭐ التقييمات</h2>
 <div class="grid">
@@ -190,6 +191,7 @@ function init(){
   $('signin').onclick=function(){authAction('in');};
   $('signout').onclick=function(){authAction('out');};
   $('resendConfirmation').onclick=async function(){if(!sb)return;var r=await sb.auth.resend({type:'signup',email:$('email').value.trim(),options:{emailRedirectTo:location.href}});$('authStatus').textContent=r.error?r.error.message:'✅';};
+  $('forgotPassword').onclick=async function(){if(!sb){alert('الحسابات غير مفعلة');return;}var email=$('email').value.trim();if(!email.includes('@')){alert('اكتب إيميلك أولاً ثم اضغط نسيت كلمة المرور');return;}var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});$('authStatus').textContent=r.error?'⚠️ '+r.error.message:'✅ وصلتك رسالة على إيميلك، اضغط الرابط حتى تحط كلمة مرور جديدة';};
   $('publish').onclick=async function(){
     if(!sb||!currentUser)return;
     var name=$('displayName').value.trim(),text=$('reviewText').value.trim();
@@ -203,7 +205,7 @@ function init(){
   if(cfg.supabaseUrl&&cfg.supabasePublishableKey&&window.supabase){
     sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
     sb.auth.getSession().then(function(res){currentUser=res.data.session?res.data.session.user:null;refreshAuth();});
-    sb.auth.onAuthStateChange(function(_e,s){currentUser=s?s.user:null;refreshAuth();});
+    sb.auth.onAuthStateChange(async function(_e,s){currentUser=s?s.user:null;refreshAuth();if(_e==='PASSWORD_RECOVERY'){var p=prompt('اكتب كلمة المرور الجديدة (6 أحرف فأكثر)');if(p&&p.length>=6){var r=await sb.auth.updateUser({password:p});alert(r.error?r.error.message:'✅ تم تغيير كلمة المرور، سجل دخولك بالجديدة');}}});
     loadReviews();
   }
   refreshAuth();
